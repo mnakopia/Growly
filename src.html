@@ -1,0 +1,894 @@
+<title>Growly</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700&family=Nunito:wght@400;600;700;800;900&family=Noto+Sans+Georgian:wght@400;600;700&family=Noto+Serif+Georgian:wght@500;700&display=swap">
+<style>
+/* Layout concept: sticky header + tab bar; tracker = meals column beside a sticky nutrient summary; botanical, calm, rounded surfaces */
+:root{
+  --bg:#FBF8F1; --surface:#FFFFFF; --surface2:#F3EEE2; --line:#E4DDCB; --fg:#343D37; --muted:#6B746D;
+  --green:#5F9277; --green-ink:#3E6B54; --green-soft:#E3EEE7;
+  --butter:#E7C66F; --butter-soft:#F8EFD0; --blue:#83AFC5; --blue-soft:#E1EEF4;
+  --lav:#AA98C8; --lav-soft:#ECE7F4; --apricot:#D99578; --apricot-soft:#F8E6DD;
+  --danger:#B4533C; --danger-soft:#F6DDD5; --on-green:#FFFFFF; --shadow:0 1px 2px rgba(52,61,55,.06),0 6px 20px rgba(52,61,55,.06);
+  --display:'Fraunces','Noto Serif Georgian',Georgia,serif;
+  --body:'Nunito Sans','Noto Sans Georgian',system-ui,-apple-system,'Segoe UI',sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#1C2420; --surface:#252E29; --surface2:#2D3832; --line:#3A463F; --fg:#ECEFE8; --muted:#A3ADA5;
+  --green:#7DB394; --green-ink:#A6D2B7; --green-soft:#2A3D32; --butter:#E7C66F; --butter-soft:#40391F; --blue:#83AFC5; --blue-soft:#273842;
+  --lav:#B9A9D6; --lav-soft:#38314A; --apricot:#E3A68B; --apricot-soft:#46332B; --danger:#E58A72; --danger-soft:#4A2E27; --on-green:#13201A; --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 20px rgba(0,0,0,.25); color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#1C2420; --surface:#252E29; --surface2:#2D3832; --line:#3A463F; --fg:#ECEFE8; --muted:#A3ADA5;
+  --green:#7DB394; --green-ink:#A6D2B7; --green-soft:#2A3D32; --butter:#E7C66F; --butter-soft:#40391F; --blue:#83AFC5; --blue-soft:#273842;
+  --lav:#B9A9D6; --lav-soft:#38314A; --apricot:#E3A68B; --apricot-soft:#46332B; --danger:#E58A72; --danger-soft:#4A2E27; --on-green:#13201A; --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 20px rgba(0,0,0,.25); color-scheme:dark}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:15px;line-height:1.5;padding-block:0}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:60;background:var(--bg)}
+h1,h2,h3{font-family:var(--display);font-weight:600;line-height:1.2;margin:0;text-wrap:balance}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px;border-radius:8px}
+.wrap{max-width:1120px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+/* header */
+header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:50;background:var(--bg);border-bottom:1px solid var(--line)}
+.bar{display:flex;align-items:center;gap:12px;padding-block:10px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;font-family:var(--display);font-weight:600;font-size:21px;color:var(--green-ink);margin-right:auto}
+.brand svg{width:30px;height:30px}
+.ctl{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.sel{background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:7px 12px;max-width:100%}
+.iconbtn{background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:7px 12px;font-weight:700;font-size:13px}
+.iconbtn:hover{border-color:var(--green)}
+nav.tabs{display:flex;gap:4px;overflow-x:auto;padding-bottom:8px;scrollbar-width:none}
+nav.tabs button{background:none;border:0;padding:9px 16px;border-radius:999px;font-weight:700;color:var(--muted);white-space:nowrap}
+nav.tabs button[aria-current="page"]{background:var(--green);color:var(--on-green)}
+nav.tabs button:not([aria-current="page"]):hover{background:var(--surface2);color:var(--fg)}
+main{padding-block:20px 80px}
+.demo{background:var(--butter-soft);border:1px solid var(--butter);border-radius:12px;padding:8px 14px;font-size:13px;display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:16px}
+.ro{background:var(--lav-soft);border-radius:12px;padding:8px 14px;font-size:13px;margin-bottom:16px}
+/* common */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:var(--shadow)}
+.card+.card{margin-top:16px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.sp{margin-left:auto}
+.muted{color:var(--muted)}
+.small{font-size:13px}
+.btn{background:var(--green);color:var(--on-green);border:0;border-radius:999px;padding:9px 18px;font-weight:700}
+.btn:hover{filter:brightness(1.07)}
+.btn.ghost{background:transparent;color:var(--green-ink);border:1px solid var(--green)}
+.btn.ghost:hover{background:var(--green-soft)}
+.btn.danger{background:var(--danger-soft);color:var(--danger);border:1px solid transparent}
+.btn.sm{padding:5px 12px;font-size:13px}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.chip{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:3px 11px;font-size:12px;font-weight:700;background:var(--surface2);color:var(--muted)}
+.chip.g{background:var(--green-soft);color:var(--green-ink)} .chip.y{background:var(--butter-soft);color:var(--fg)} .chip.b{background:var(--blue-soft);color:var(--fg)} .chip.l{background:var(--lav-soft);color:var(--fg)} .chip.a{background:var(--apricot-soft);color:var(--fg)} .chip.r{background:var(--danger-soft);color:var(--danger)}
+.chipbtn{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 14px;font-weight:700;font-size:13px;color:var(--muted)}
+.chipbtn[aria-pressed="true"]{background:var(--green);color:var(--on-green);border-color:var(--green)}
+label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:700;color:var(--muted)}
+label.f input,label.f select,label.f textarea,.inp{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-weight:400;color:var(--fg);width:100%;min-width:0}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+h2.sec{font-size:22px;margin-bottom:4px}
+.pagehead{display:flex;gap:12px;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;margin-bottom:16px}
+/* tracker */
+.tgrid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:18px;align-items:start}
+.tgrid .side{position:sticky;top:calc(env(safe-area-inset-top,0px) + 110px)}
+.week{display:grid;grid-template-columns:auto repeat(7,minmax(0,1fr)) auto;gap:6px;align-items:center;margin-bottom:16px}
+.day{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:8px 2px;text-align:center;font-weight:700}
+.day small{display:block;font-weight:600;color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.04em}
+.day b{font-size:17px}
+.day[aria-pressed="true"]{background:var(--green);border-color:var(--green);color:var(--on-green)}
+.day[aria-pressed="true"] small{color:var(--on-green);opacity:.85}
+.day .dot{display:block;height:5px;width:5px;border-radius:50%;background:var(--butter);margin:2px auto 0}
+.day[aria-pressed="true"] .dot{background:var(--on-green)}
+.slot{border-top:1px solid var(--line);padding:14px 0}
+.slot:first-child{border-top:0;padding-top:0}
+.slot h3{font-size:16px}
+.meal{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:8px}
+.item{display:flex;justify-content:space-between;gap:8px;font-size:14px}
+.audit{font-size:12px;color:var(--muted);margin-top:4px}
+.kc{font-family:var(--display);font-size:40px;line-height:1;font-weight:600;color:var(--green-ink)}
+.bar-track{height:10px;background:var(--surface2);border-radius:999px;overflow:hidden;position:relative}
+.bar-fill{height:100%;border-radius:999px;background:var(--green)}
+.bar-fill.lo{background:var(--blue)} .bar-fill.over{background:var(--apricot)} .bar-fill.ul{background:var(--danger)}
+.nrow{display:grid;grid-template-columns:minmax(90px,1.1fr) minmax(0,1.5fr) auto;gap:10px;align-items:center;padding:6px 0;border-bottom:1px dashed var(--line);background:none;border-left:0;border-right:0;border-top:0;width:100%;text-align:left}
+.nrow:last-child{border-bottom:0}
+.nrow .nm{font-weight:600;font-size:14px}
+.nrow .v{font-size:12.5px;color:var(--muted);text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.grp{font-size:12px;letter-spacing:.07em;text-transform:uppercase;font-weight:700;color:var(--muted);margin:14px 0 2px}
+.tag{font-size:10px;font-weight:700;padding:1px 6px;border-radius:6px;background:var(--surface2);color:var(--muted);margin-left:6px;vertical-align:middle}
+.seg{display:inline-flex;background:var(--surface2);border-radius:999px;padding:3px}
+.seg button{border:0;background:none;border-radius:999px;padding:6px 14px;font-weight:700;font-size:13px;color:var(--muted)}
+.seg button[aria-pressed="true"]{background:var(--surface);color:var(--fg);box-shadow:var(--shadow)}
+.wk{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;align-items:end;height:150px;margin-top:10px}
+.wk .col{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;gap:4px;font-size:11px;color:var(--muted)}
+.wk .b{width:70%;max-width:38px;border-radius:8px 8px 3px 3px;background:var(--green);min-height:3px}
+.wk .tl{position:relative}
+/* products */
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px}
+.pcard{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:0;overflow:hidden;text-align:left;display:flex;flex-direction:column;box-shadow:var(--shadow)}
+.pcard:hover{border-color:var(--green)}
+.pimg{height:92px;display:grid;place-items:center;font-size:46px}
+.pbody{padding:12px 14px 14px;display:flex;flex-direction:column;gap:6px}
+.pbody b{font-size:16px;font-family:var(--display)}
+.tbl{width:100%;border-collapse:collapse;font-size:14px}
+.tbl td,.tbl th{padding:5px 6px;border-bottom:1px solid var(--line);text-align:left}
+.tbl td:last-child,.tbl th:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.scroll{overflow-x:auto}
+/* modal */
+#modal{position:fixed;inset:0;z-index:100;background:rgba(20,28,24,.55);display:none;align-items:flex-start;justify-content:center;overflow-y:auto;padding:max(16px,env(safe-area-inset-top,0px)) max(12px,env(safe-area-inset-right,0px)) max(16px,env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px))}
+#modal.open{display:flex}
+.sheet{background:var(--surface);border-radius:22px;max-width:640px;width:100%;padding:20px;margin-block:auto;box-shadow:var(--shadow);border:1px solid var(--line)}
+.sheet h2{font-size:22px;margin-bottom:12px}
+.stack{display:flex;flex-direction:column;gap:12px}
+.irow{display:grid;grid-template-columns:minmax(0,1fr) 92px auto;gap:8px;align-items:center}
+.preview{background:var(--green-soft);border-radius:14px;padding:12px 14px}
+.xbtn{background:none;border:0;font-size:20px;color:var(--muted);padding:2px 8px;border-radius:8px}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:max(20px,env(safe-area-inset-bottom,0px));background:var(--fg);color:var(--bg);padding:10px 18px;border-radius:999px;font-weight:700;z-index:200;display:none;max-width:90vw}
+.empty{border:2px dashed var(--line);border-radius:16px;padding:22px;text-align:center;color:var(--muted)}
+.disc{font-size:12.5px;color:var(--muted);border-top:1px solid var(--line);margin-top:28px;padding-top:14px}
+.legend{display:grid;gap:6px;font-size:13px}
+@media (max-width:860px){
+  .tgrid{grid-template-columns:minmax(0,1fr)} .tgrid .side{position:static;order:-1}
+}
+@media (max-width:520px){
+  .grid2{grid-template-columns:minmax(0,1fr)}
+  .week{grid-template-columns:repeat(7,minmax(0,1fr))} .week .arrow{display:none}
+  .nrow{grid-template-columns:minmax(0,1fr) auto} .nrow .bar-track{grid-column:1/-1;grid-row:2}
+  .irow{grid-template-columns:minmax(0,1fr) 78px auto}
+}
+@media (prefers-reduced-motion:no-preference){.bar-fill{transition:width .35s ease}}
+
+/* ---- v3 playful look ---- */
+body{background:var(--bg) radial-gradient(circle at 12% 8%,var(--butter-soft) 0,transparent 22%),radial-gradient(circle at 92% 4%,var(--blue-soft) 0,transparent 24%);background-attachment:fixed}
+header.top{border-bottom:0;border-radius:0 0 28px 28px;box-shadow:0 8px 24px rgba(52,61,55,.07)}
+.brand{font-family:'Baloo 2',var(--display);font-weight:700;font-size:27px;color:var(--green-ink);letter-spacing:.01em}
+.brand svg{width:38px;height:38px}
+.brand.big{justify-content:center;font-size:38px;margin:0}.brand.big svg{width:56px;height:56px}
+.card{border-radius:26px;box-shadow:var(--shadow)}.card.hero{background:linear-gradient(160deg,var(--green-soft),var(--surface) 55%)}
+.btn{border-radius:999px;padding:10px 20px;box-shadow:0 2px 0 rgba(0,0,0,.12)}
+nav.tabs button{padding:10px 18px;font-size:15px}
+.chip{padding:4px 12px}
+.auth{min-height:100vh;display:grid;place-items:center;padding:24px max(16px,env(safe-area-inset-left,0px))}
+.authcard{background:var(--surface);border:1px solid var(--line);border-radius:30px;padding:28px;width:100%;max-width:440px;box-shadow:var(--shadow)}
+.kids{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:16px}
+.kid{display:inline-flex;align-items:center;gap:8px;background:var(--surface);border:2px solid var(--line);border-radius:999px;padding:4px 14px 4px 4px;font-weight:700}
+.kid[aria-pressed="true"]{border-color:var(--green);background:var(--green-soft)}
+.kid .av{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:700;color:#343D37}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.tile{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:12px;text-align:left;display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+.tile:hover{border-color:var(--green)}
+.tile .big{font-family:var(--display);font-size:21px;font-weight:600;font-variant-numeric:tabular-nums}.tile .big small{font-family:var(--body);font-size:12px;color:var(--muted);font-weight:600}
+.tile .bar-track{width:100%}
+.pimg{border-radius:0}.pcard{border-radius:24px}
+.logoimg{height:52px;width:auto;display:block;border-radius:14px}
+.logofull{width:100%;max-width:340px;display:block;margin:0 auto;border-radius:20px}
+
+/* ---- giraffe palette ---- */
+:root{--bg:#FBF7EE;--surface:#FFFFFF;--surface2:#F6EEDC;--line:#EADFC9;--fg:#33291F;--muted:#7A6A5A;--green:#36803A;--green-ink:#2A5530;--green-soft:#E4F1D9;--butter:#F6BE3C;--butter-soft:#FDF0C8;--apricot:#EE9A4D;--apricot-soft:#FCE6D0;--lav:#EBA59B;--lav-soft:#FBE3DE;--blue:#7FB8D6;--blue-soft:#DFEEF5;--danger:#B8472E;--danger-soft:#F8DED6;--on-green:#FFFFFF;}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#231C14;--surface:#2E251B;--surface2:#382E22;--line:#4A3D2D;--fg:#F6EEDF;--muted:#BCAE98;--green:#8CC66A;--green-ink:#B5DE9A;--green-soft:#2F3D22;--butter:#F6BE3C;--butter-soft:#4A3D17;--apricot:#F0A862;--apricot-soft:#4D3322;--lav:#F0AFA5;--lav-soft:#4A2F2B;--blue:#8EC1DC;--blue-soft:#28394A;--danger:#EE8C72;--danger-soft:#4A2E27;--on-green:#1B2A12;color-scheme:dark;}}
+:root[data-theme="dark"]{--bg:#231C14;--surface:#2E251B;--surface2:#382E22;--line:#4A3D2D;--fg:#F6EEDF;--muted:#BCAE98;--green:#8CC66A;--green-ink:#B5DE9A;--green-soft:#2F3D22;--butter:#F6BE3C;--butter-soft:#4A3D17;--apricot:#F0A862;--apricot-soft:#4D3322;--lav:#F0AFA5;--lav-soft:#4A2F2B;--blue:#8EC1DC;--blue-soft:#28394A;--danger:#EE8C72;--danger-soft:#4A2E27;--on-green:#1B2A12;color-scheme:dark;}
+body{background-image:radial-gradient(circle at 10% 6%,var(--butter-soft) 0,transparent 24%),radial-gradient(circle at 94% 4%,var(--apricot-soft) 0,transparent 24%)}
+nav.tabs button[aria-current="page"]{background:var(--green)}
+.card.hero{background:linear-gradient(160deg,var(--butter-soft),var(--surface) 58%)}
+.kid[aria-pressed="true"]{background:var(--butter-soft);border-color:var(--butter)}
+
+/* ===== Growly v6 visual system ===== */
+:root{--bg:#FFF9EF;--surface:#FFFFFF;--surface2:#F8F0E0;--line:#EFE3CE;--fg:#2B3A30;--muted:#6F7B70;
+--green:#28643F;--green-ink:#1F4F32;--green-soft:#DDEEDC;--sage:#A8C99A;--on-green:#FFFFFF;
+--butter:#F2B84B;--butter-soft:#FFE5A3;--apricot:#F29B83;--apricot-soft:#FFD1B9;--coral:#F29B83;--lav:#B7A4E0;--lav-soft:#E5DDF5;--lav-ink:#4F3F85;
+--blue:#7FB8D6;--blue-soft:#DCEEF6;--danger:#B8472E;--danger-soft:#F8DED6;--shadow:0 6px 20px rgba(40,100,63,.08),0 1px 3px rgba(40,60,40,.06);
+--display:'Nunito','Noto Sans Georgian',system-ui,-apple-system,'Segoe UI',sans-serif;--body:'Nunito','Noto Sans Georgian',system-ui,-apple-system,'Segoe UI',sans-serif;
+--s-breakfast:var(--butter-soft);--s-snackam:var(--apricot-soft);--s-lunch:var(--green-soft);--s-snackpm:var(--lav-soft);--s-dinner:#FBE0D8;--s-milk:var(--blue-soft)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#13221A;--surface:#1C2F24;--surface2:#254031;--line:#2E4A3A;--fg:#EEF3E8;--muted:#A8BBA9;
+--green:#A8C99A;--green-ink:#BFE0B0;--green-soft:#26412F;--sage:#7FA874;--on-green:#12251A;
+--butter:#E8BE6A;--butter-soft:#4A4121;--apricot:#E9A58F;--apricot-soft:#4A3329;--coral:#E9A58F;--lav:#B9A9DE;--lav-soft:#383152;--lav-ink:#D5CBF0;
+--blue:#8DBFD9;--blue-soft:#23404D;--danger:#F0907A;--danger-soft:#4A2B25;--shadow:0 6px 20px rgba(0,0,0,.28);--s-dinner:#47302B}}
+:root[data-theme="dark"]{--bg:#13221A;--surface:#1C2F24;--surface2:#254031;--line:#2E4A3A;--fg:#EEF3E8;--muted:#A8BBA9;
+--green:#A8C99A;--green-ink:#BFE0B0;--green-soft:#26412F;--sage:#7FA874;--on-green:#12251A;
+--butter:#E8BE6A;--butter-soft:#4A4121;--apricot:#E9A58F;--apricot-soft:#4A3329;--coral:#E9A58F;--lav:#B9A9DE;--lav-soft:#383152;--lav-ink:#D5CBF0;
+--blue:#8DBFD9;--blue-soft:#23404D;--danger:#F0907A;--danger-soft:#4A2B25;--shadow:0 6px 20px rgba(0,0,0,.28);--s-dinner:#47302B}
+body{background:var(--bg);font-family:var(--body);background-image:radial-gradient(900px 420px at 100% -80px,color-mix(in srgb,var(--butter-soft) 70%,transparent),transparent),radial-gradient(700px 380px at -10% 0,color-mix(in srgb,var(--green-soft) 80%,transparent),transparent);background-attachment:fixed}
+h1,h2,h3,.kc,.tile .big,.pbody b{font-family:var(--display);font-weight:800;letter-spacing:-.005em}
+.card{border-radius:24px;border-color:color-mix(in srgb,var(--line) 70%,transparent);transition:box-shadow .2s,transform .2s}
+.btn{background:linear-gradient(135deg,var(--green),color-mix(in srgb,var(--green) 70%,var(--sage)));color:var(--on-green);box-shadow:0 4px 12px color-mix(in srgb,var(--green) 28%,transparent);font-weight:800}
+.btn.ghost{background:var(--surface);color:var(--green-ink);box-shadow:none;border:1.5px solid var(--sage)}
+.btn.danger{background:var(--danger-soft);color:var(--danger);box-shadow:none}
+.btn:not(.ghost):not(.danger):hover{transform:translateY(-1px);box-shadow:0 8px 18px color-mix(in srgb,var(--green) 32%,transparent)}
+.btn:active{transform:translateY(0)}
+/* nav */
+nav.tabs{gap:6px}
+nav.tabs button{display:inline-flex;align-items:center;gap:8px;padding:9px 16px 9px 10px;font-weight:800;color:var(--muted);background:transparent}
+nav.tabs button .ti{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:15px;background:var(--surface2);transition:background .2s}
+nav.tabs button:nth-child(1) .ti{background:var(--butter-soft)}nav.tabs button:nth-child(2) .ti{background:var(--apricot-soft)}nav.tabs button:nth-child(3) .ti{background:var(--green-soft)}nav.tabs button:nth-child(4) .ti{background:var(--lav-soft)}nav.tabs button:nth-child(5) .ti{background:var(--blue-soft)}nav.tabs button:nth-child(6) .ti{background:var(--surface2)}
+nav.tabs button[aria-current="page"]{background:var(--green);color:var(--on-green);box-shadow:0 4px 12px color-mix(in srgb,var(--green) 30%,transparent)}
+nav.tabs button[aria-current="page"] .ti{background:rgba(255,255,255,.9)}
+nav.tabs button:not([aria-current="page"]):hover{background:var(--green-soft);color:var(--green-ink)}
+/* meal slots */
+.slot{border:0;border-radius:22px;padding:14px 14px 12px;margin-top:12px;background:var(--sb,var(--surface2))}
+.slot:first-child{margin-top:0;padding-top:14px}
+.slot h3{display:flex;align-items:center;gap:10px;font-size:16px}
+.slot h3 .si{width:34px;height:34px;border-radius:12px;display:grid;place-items:center;font-size:18px;background:rgba(255,255,255,.75)}
+:root[data-theme="dark"] .slot h3 .si{background:rgba(255,255,255,.12)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .slot h3 .si{background:rgba(255,255,255,.12)}}
+.slot.s-breakfast{--sb:var(--s-breakfast)}.slot.s-snackam{--sb:var(--s-snackam)}.slot.s-lunch{--sb:var(--s-lunch)}.slot.s-snackpm{--sb:var(--s-snackpm)}.slot.s-dinner{--sb:var(--s-dinner)}.slot.s-milk{--sb:var(--s-milk)}
+.slot .meal{background:var(--surface);border-color:transparent;box-shadow:0 2px 8px rgba(40,60,40,.06);border-radius:16px}
+.slot .btn.ghost.sm.sp{width:34px;height:34px;padding:0;display:grid;place-items:center;font-size:18px;background:var(--surface);border:0;box-shadow:0 2px 6px rgba(0,0,0,.08)}
+.slot .btn.ghost.sm.sp:hover{background:var(--green);color:var(--on-green)}
+/* side cards */
+.card.hero{background:linear-gradient(155deg,var(--green-soft),var(--surface) 62%);border-color:transparent}
+.side>.card:nth-child(2){background:linear-gradient(155deg,var(--apricot-soft),var(--surface) 70%);border-color:transparent}
+.side>.card:nth-child(4){background:linear-gradient(155deg,var(--lav-soft),var(--surface) 70%);border-color:transparent}
+/* nutrient tiles */
+.tile{--tc:var(--green-soft);background:linear-gradient(160deg,var(--tc),var(--surface) 78%);border-color:transparent;border-radius:20px;position:relative;box-shadow:0 2px 8px rgba(40,60,40,.05);transition:transform .18s,box-shadow .18s}
+.tile:hover{transform:translateY(-2px);box-shadow:0 8px 18px rgba(40,60,40,.12);border-color:transparent}
+.tiles .tile:nth-child(1){--tc:var(--apricot-soft)}.tiles .tile:nth-child(2){--tc:var(--lav-soft)}.tiles .tile:nth-child(3){--tc:var(--blue-soft)}.tiles .tile:nth-child(4){--tc:var(--butter-soft)}.tiles .tile:nth-child(5){--tc:var(--apricot-soft)}.tiles .tile:nth-child(6){--tc:var(--green-soft)}.tiles .tile:nth-child(7){--tc:var(--green-soft)}.tiles .tile:nth-child(8){--tc:var(--lav-soft)}
+.tile .ni{position:absolute;right:10px;top:10px;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-size:17px;background:rgba(255,255,255,.8)}
+:root[data-theme="dark"] .tile .ni{background:rgba(255,255,255,.12)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .tile .ni{background:rgba(255,255,255,.12)}}
+.tag{border-radius:999px;padding:1px 8px;letter-spacing:.03em}
+.tag.rda{background:var(--green);color:var(--on-green)}.tag.ai{background:var(--lav-soft);color:var(--lav-ink)}.tag.eer{background:var(--butter-soft);color:var(--fg)}
+.bar-track{height:11px;background:color-mix(in srgb,var(--fg) 9%,transparent)}
+.bar-fill{background:linear-gradient(90deg,var(--sage),var(--green))}
+.bar-fill.lo{background:linear-gradient(90deg,#B7DDEE,var(--blue))}.bar-fill.over{background:linear-gradient(90deg,var(--butter-soft),var(--coral))}.bar-fill.ul{background:linear-gradient(90deg,var(--coral),var(--danger))}
+.chip{font-weight:800}
+.kc{color:var(--green-ink)}
+/* cards, products */
+.pcard{border-radius:24px;border-color:transparent;transition:transform .18s,box-shadow .18s}
+.pcard:hover{transform:translateY(-3px);box-shadow:0 12px 24px rgba(40,60,40,.14);border-color:transparent}
+.chipbtn{font-weight:800}.chipbtn[aria-pressed="true"]{background:var(--green);border-color:var(--green)}
+.kid[aria-pressed="true"]{background:var(--butter-soft)}
+/* mascot */
+.mascot{width:44px;height:44px;border-radius:50%;object-fit:cover;background:#fff;border:2px solid var(--butter-soft);flex:none}
+.empty{border:2px dashed color-mix(in srgb,var(--sage) 60%,transparent);background:color-mix(in srgb,var(--green-soft) 45%,transparent);display:flex;flex-direction:column;align-items:center;gap:8px}
+.welcome{display:flex;align-items:center;gap:14px;border-radius:24px;padding:12px 18px;margin:14px 0 2px;background:linear-gradient(120deg,var(--butter-soft),var(--apricot-soft));color:var(--fg)}
+.welcome .mascot{width:52px;height:52px}.welcome b{font-family:var(--display);font-size:18px;font-weight:800;display:block}.welcome span{font-size:13px;opacity:.85}
+#toast{display:none;align-items:center;gap:10px;padding:8px 18px 8px 8px;background:var(--green);color:var(--on-green);box-shadow:0 8px 24px rgba(0,0,0,.25)}
+#toast .mascot{width:30px;height:30px;border-width:0}
+@media (prefers-reduced-motion:no-preference){#toast{animation:pop .3s cubic-bezier(.2,1.4,.4,1)}@keyframes pop{from{transform:translateX(-50%) scale(.85);opacity:0}}.mascot{transition:transform .3s}.welcome:hover .mascot{transform:rotate(-6deg) scale(1.06)}}
+
+/* ===== reactions + picker ===== */
+.rtiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:14px}
+.rtile{display:flex;flex-direction:column;align-items:center;gap:2px;padding:14px 8px;border-radius:22px;border:2px solid transparent;background:linear-gradient(160deg,var(--rc),var(--surface) 90%);font-weight:800;color:var(--fg);transition:transform .18s,box-shadow .18s}
+.rtile:hover{transform:translateY(-2px);box-shadow:0 8px 18px rgba(40,60,40,.12)}
+.rtile[aria-pressed="true"]{border-color:var(--green);box-shadow:0 6px 16px rgba(40,100,63,.18)}
+.rtile .rface{font-size:34px;line-height:1}.rtile b{font-size:24px;font-family:var(--display)}.rtile span:last-child{font-size:12px;color:var(--muted);text-align:center}
+.tgrid2{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+.tgrid2 .card{margin-top:0!important}
+.tcard{border-left:6px solid var(--sage)}.tcard.r-liked{border-left-color:var(--sage)}.tcard.r-curious{border-left-color:var(--butter)}.tcard.r-neutral{border-left-color:var(--blue)}.tcard.r-refused{border-left-color:var(--coral)}
+.timg{width:56px;height:56px;border-radius:18px;display:grid;place-items:center;background:var(--green-soft);overflow:hidden;font-size:30px;flex:none}
+.rbadge{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-size:26px;background:var(--rc);flex:none}
+.pick .pickcur{display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:14px;background:var(--green-soft);margin:6px 0;min-height:24px}
+.picklist{max-height:210px;overflow:auto;border:1px solid var(--line);border-radius:14px;margin-top:6px;background:var(--surface)}
+.pickitem{display:flex;align-items:center;gap:8px;width:100%;text-align:left;background:none;border:0;padding:9px 12px;font-weight:700;color:var(--fg);border-bottom:1px solid var(--line)}
+.pickitem span{margin-left:auto}.pickitem:hover,.pickitem.on{background:var(--green-soft)}
+@media(max-width:560px){.rtiles{grid-template-columns:repeat(2,minmax(0,1fr))}.tgrid2{grid-template-columns:1fr}}
+.pcard[data-act="rdetail"] .pimg{height:150px}
+.empty .gir{height:120px;width:auto;margin-bottom:-4px}
+@media (prefers-reduced-motion:no-preference){.empty .gir{animation:sway 4s ease-in-out infinite;transform-origin:50% 100%}@keyframes sway{50%{transform:rotate(2.5deg)}}}
+.mascot{background:rgba(255,255,255,.65);object-fit:contain;padding:2px}
+.welcome .kidname{font-family:var(--display);font-weight:900;font-size:19px;color:var(--green)}
+.nutdet{margin-top:14px;border-radius:16px;background:var(--surface2);padding:10px 14px}.nutdet summary{cursor:pointer;font-weight:800;color:var(--green-ink)}.nutdet .scroll{margin-top:10px}
+</style>
+
+<div id="app"></div>
+<div id="modal" role="dialog" aria-modal="true"></div>
+<div id="toast" role="status"></div>
+
+<script>
+/* ===================== i18n ===================== */
+const T={
+ tracker:['კვების ტრეკერი','Tracker'],products:['პროდუქტები','Products'],tastes:['პირველი გემოები','First tastes'],family:['ოჯახი','Family'],
+ demoNote:['ეს დემო ოჯახია. მონაცემები ინახება მხოლოდ ამ ბრაუზერში.','This is a demo family. Data is stored in this browser only.'],
+ newFamily:['ახალი ოჯახის რეგისტრაცია','Register a new family'],resetDemo:['დემოს აღდგენა','Restore demo'],
+ viewingAs:['ვუყურებ როგორც','Viewing as'],child:['ბავშვი','Child'],
+ roleprimary:['ძირითადი მშობელი','Primary parent'],roleparent:['მშობელი','Parent'],rolecaregiver:['ძიძა / მომვლელი','Caregiver'],
+ readOnly:['თქვენ გაქვთ მხოლოდ ნახვის უფლება. ჩანაწერების შეცვლა მშობლებს შეუძლიათ.','You have view-only access. Parents can change records.'],
+ prevWeek:['წინა კვირა','Previous week'],nextWeek:['შემდეგი კვირა','Next week'],today:['დღეს','Today'],
+ dayView:['დღე','Day'],weekView:['კვირა','Week'],
+ slot_breakfast:['საუზმე','Breakfast'],slot_snackam:['დილის წახემსება','Morning snack'],slot_lunch:['სადილი','Lunch'],slot_snackpm:['შუადღის წახემსება','Afternoon snack'],slot_dinner:['ვახშამი','Dinner'],slot_milk:['რძით კვება','Milk feeding'],
+ addMeal:['კვების დამატება','Add meal'],edit:['რედაქტირება','Edit'],del:['წაშლა','Delete'],cancel:['გაუქმება','Cancel'],save:['შენახვა','Save'],close:['დახურვა','Close'],
+ nothingLogged:['ჯერ არაფერია ჩაწერილი','Nothing logged yet'],
+ eerMeaning:['დღიური ენერგია','Daily energy'],ofGoal:['მიზნიდან','of target'],milk:['რძე','Milk'],solids:['მყარი საკვები','Solid food'],
+ unknownQty:['რაოდენობა უცნობია','Quantity unknown'],unknownNote:['აღრიცხულია, მაგრამ არ შედის ჯამებში','Logged, not counted in totals'],
+ notCounted:['არ ითვლება','not counted'],
+ goals:['მიზნები','Goals'],editGoals:['მიზნების რედაქტირება','Edit goals'],weights:['წონა','Weight'],addWeight:['წონის ჩაწერა','Log weight'],
+ weightHist:['წონის ისტორია','Weight history'],kg:['კგ','kg'],date:['თარიღი','Date'],time:['დრო','Time'],
+ grp_macro:['მაკრონუტრიენტები და სითხე','Macronutrients & fluid'],grp_mineral:['მინერალები','Minerals'],grp_vitamin:['ვიტამინები','Vitamins'],
+ mode:['რეჟიმი','Mode'],weighed:['აწონილი კვება','Weighed meal'],puree:['პიურე (ჯამი / შეჭმული)','Puree (batch / eaten)'],
+ slot:['კვების სლოტი','Meal slot'],product:['პროდუქტი','Product'],amount:['რაოდენობა','Amount'],addIngredient:['პროდუქტის დამატება','Add food'],
+ amountHint:['დატოვეთ ცარიელი, თუ რაოდენობა არ იცით.','Leave empty if you don\'t know the amount.'],
+ batchTotal:['მომზადებული პიურეს სრული წონა (გ)','Total puree weight (g)'],eatenAmt:['რეალურად შეჭმული (გ)','Actually eaten (g)'],
+ ingredientsWeights:['ინგრედიენტების წონა პიურეში','Ingredient weights in the batch'],scaleBy:['მასშტაბი','Scale'],
+ livePreview:['ამ კვების ჯამი','This meal adds'],validItems:['დაამატეთ მინიმუმ ერთი პროდუქტი.','Add at least one food.'],
+ validPuree:['პიურესთვის მიუთითეთ სრული და შეჭმული წონა.','For puree, enter total and eaten weight.'],saved:['შენახულია','Saved'],deleted:['წაშლილია','Deleted'],
+ createdBy:['დაამატა','Added by'],updatedBy:['შეცვალა','Edited by'],
+ weekSummary:['კვირის შეჯამება','Weekly summary'],avgPct:['საშუალო მიღება მიზნიდან','Average intake vs target'],loggedDays:['ჩაწერილი დღე','days logged'],
+ unknownWeek:['კვირის განმავლობაში აუწონელი საკვები','Foods eaten without weights this week'],kcalPerDay:['კკალ დღეში','kcal per day'],
+ nutrientInfo:['ნუტრიენტის შესახებ','About this nutrient'],target:['მიზანი','Target'],ul:['ზედა უსაფრთხო ზღვარი (UL)','Upper safe limit (UL)'],noTarget:['ჩვილებისთვის ნორმა დადგენილი არ არის','No infant reference value is set'],
+ todayIntake:['დღევანდელი მიღება','Intake today'],overUL:['აღემატება ზედა ზღვარს','Above upper limit'],
+ type_EER:['EER — საშუალო ენერგეტიკული შეფასება, არა სავალდებულო მინიმუმი','EER — estimated average energy need, not a required minimum'],
+ type_RDA:['RDA — რაოდენობა, რომელიც ფარავს ჯანმრთელი ბავშვების თითქმის ყველას საჭიროებას','RDA — amount that meets the needs of nearly all healthy children'],
+ type_AI:['AI — საკმარისი მიღება, როცა RDA ვერ დგინდება','AI — adequate intake, used when an RDA cannot be set'],
+ type_Ref:['Ref — საინფორმაციო მაჩვენებელი, DRI არ არსებობს','Ref — reference only, no DRI exists'],
+ type_UL:['UL — ყველაზე მაღალი დღიური მიღება, რომელიც ზიანს ალბათ არ აყენებს','UL — highest daily intake unlikely to cause harm'],
+ customGoal:['ხელით მიზანი','Custom value'],resetGoals:['ნაგულისხმევზე დაბრუნება','Reset to defaults'],goalsHelp:['ცარიელი ველი ნიშნავს ავტომატურ DRI მიზანს. კალორიები იცვლება ბავშვის წონის მიხედვით თარიღის მიხედვით.','Empty means the automatic DRI target. Calories follow the child\'s weight on each date.'],
+ milkGoal:['რძე (მლ დღეში)','Milk (ml per day)'],solidsGoal:['მყარი საკვები (გ დღეში)','Solid food (g per day)'],
+ search:['ძიება ქართულად ან ინგლისურად','Search in Georgian or English'],all:['ყველა','All'],
+ cat_fruit:['ხილი','Fruit'],cat_veg:['ბოსტნეული','Vegetables'],cat_protein:['ცილა და მარცვლეული','Protein & grains'],cat_milk:['ნარევი და რძე','Formula & milk'],
+ sortBy:['დალაგება','Sort by'],sortName:['სახელით','Name'],per100:['100 გ / მლ-ზე','per 100 g / ml'],prepTips:['მომზადების რჩევა','Preparation tip'],
+ productsCount:['პროდუქტი','products'],approx:['მნიშვნელობები მიახლოებითია, ეფუძნება USDA FoodData Central-ს.','Values are approximate and based on USDA FoodData Central.'],
+ addTaste:['პირველი გემოს დამატება','Add first taste'],tasteFilter_all:['ყველა','All'],tasteFilter_allergic:['ალერგიული რეაქცია','Allergic reaction'],tasteFilter_ok:['გაცნობილი, რეაქციის გარეშე','Introduced, no reaction'],
+ texture:['ტექსტურა','Texture'],tex_puree:['პიურე','Puree'],tex_mashed:['დაჭყლეტილი','Mashed'],tex_soft:['რბილი ნაჭრები','Soft pieces'],tex_liquid:['თხევადი','Liquid'],
+ reaction:['გემოვნური რეაქცია','Taste reaction'],rea_liked:['მოეწონა','Liked it'],rea_curious:['დააინტერესა','Curious'],rea_neutral:['ნეიტრალური','Neutral'],rea_refused:['უარი თქვა','Refused'],
+ allergy:['ალერგიული სტატუსი','Allergy status'],al_none:['რეაქცია არ არის','No reaction'],al_yes:['ალერგიული რეაქცია','Allergic reaction'],al_unk:['არ არის ჩაწერილი','Not recorded'],
+ symptoms:['სიმპტომები','Symptoms'],notes:['შენიშვნები','Notes'],
+ sy_rash:['გამონაყარი','Rash'],sy_hives:['ჭინჭრის ციება','Hives'],sy_redness:['სიწითლე','Redness'],sy_swelling:['შეშუპება','Swelling'],sy_vomit:['ღებინება','Vomiting'],sy_diarrhea:['დიარეა','Diarrhea'],sy_cough:['ხველა','Cough'],sy_wheeze:['ხიხინი / სუნთქვის გაძნელება','Wheezing / trouble breathing'],sy_runny:['სურდო','Runny nose'],sy_other:['სხვა','Other'],
+ emergency:['თუ ბავშვს სუნთქვა უძნელდება, ბაგეები ან სახე ესივება, დაუყოვნებლივ დარეკეთ გადაუდებელ დახმარებაზე (112).','If your child has trouble breathing or swelling of the lips or face, call emergency services (112) right away.'],
+ noTastes:['ამ ფილტრით ჩანაწერი არ არის.','No entries for this filter.'],introducedCount:['გაცნობილი პროდუქტი','foods introduced'],reactionsCount:['ალერგიული რეაქცია','allergic reactions'],
+ children:['ბავშვები','Children'],addChild:['ბავშვის დამატება','Add child'],active:['აქტიური','Active'],switchTo:['გადართვა','Switch'],
+ members:['ოჯახის წევრები','Family members'],invites:['მოწვევები','Invitations'],inviteParent:['მეორე მშობლის მოწვევა','Invite another parent'],inviteCaregiver:['ძიძის / მომვლელის მოწვევა','Invite caregiver'],
+ fullEdit:['სრული რედაქტირების უფლება','Full edit access'],viewOnly:['მხოლოდ ნახვა','View only'],email:['ელფოსტა','Email'],create:['შექმნა','Create'],copyLink:['ბმულის კოპირება','Copy link'],revoke:['გაუქმება','Revoke'],
+ expires:['ვადა','Expires'],pending:['მოლოდინში','Pending'],remove:['წევრის წაშლა','Remove member'],leave:['დატოვება','Leave'],copied:['დაკოპირდა','Copied'],
+ name:['სახელი','Name'],dob:['დაბადების თარიღი','Date of birth'],sex:['სქესი (არასავალდებულო)','Sex (optional)'],female:['გოგო','Girl'],male:['ბიჭი','Boy'],curWeight:['მიმდინარე წონა (კგ)','Current weight (kg)'],
+ ageMonths:['თვის','months'],stage:['ეტაპი','Stage'],
+ reg1:['მშობლის ინფორმაცია','Parent details'],reg2:['ბავშვის ინფორმაცია','Child details'],relation:['ნათესაური კავშირი','Relationship'],rel_mother:['დედა','Mother'],rel_father:['მამა','Father'],rel_guardian:['მეურვე','Guardian'],rel_other:['სხვა','Other'],
+ next:['შემდეგი','Next'],back:['უკან','Back'],finish:['დასრულება','Finish'],regNote:['ეს არის პროტოტიპი: ანგარიში და მონაცემები რჩება მხოლოდ ამ ბრაუზერში, პაროლი არ გამოიყენება.','This is a prototype: the account and data stay in this browser only, and no password is used.'],
+ startingKcal:['საწყისი კალორიული მიზანი (EER)','Starting calorie target (EER)'],required:['შეავსეთ სახელი და დაბადების თარიღი.','Please fill in name and date of birth.'],
+ disclaimer:['Growly არის კვების მონიტორინგისა და დაგეგმვის დამხმარე ინსტრუმენტი და არ ანაცვლებს პედიატრის ან ბავშვთა ნუტრიციოლოგის კონსულტაციას, განსაკუთრებით ალერგიული რეაქციების ან წონის დეფიციტის შემთხვევაში.','Growly helps you monitor and plan feeding. It does not replace advice from a pediatrician or child nutritionist, especially for allergic reactions or low weight.'],
+ sources:['წყაროები: USDA FoodData Central, NASEM / NIH DRI.','Sources: USDA FoodData Central, NASEM / NIH DRI.'],
+ legend:['ნორმების ტიპები','Kinds of reference values'],
+ you:['თქვენ','you'],mgr:['როლი','Role'],confirmDel:['დარწმუნებული ხართ?','Are you sure?'],yes:['დიახ, წაშლა','Yes, delete'],
+ lastWeight:['ბოლო წონა','Latest weight'],onDate:['თარიღისთვის','on this date'],
+ theme_system:['სისტემური','System'],theme_light:['ღია','Light'],theme_dark:['მუქი','Dark'],
+ noPerm:['ამ მოქმედების უფლება არ გაქვთ.','You don\'t have permission for this.'],
+ maxChildren:['ახალი ბავშვი','New child'],
+};
+const NUT=[
+ // key, grp, ka, en, unit(ka), unit(en), dec
+ ['kcal','macro','კალორიები','Calories','კკალ','kcal',0],['protein','macro','ცილა','Protein','გ','g',1],['fat','macro','საერთო ცხიმი','Total fat','გ','g',1],['satfat','macro','ნაჯერი ცხიმი','Saturated fat','გ','g',1],
+ ['carb','macro','ნახშირწყლები','Carbohydrate','გ','g',1],['sugar','macro','საერთო შაქარი','Total sugars','გ','g',1],['fiber','macro','საკვები ბოჭკო','Dietary fiber','გ','g',1],['water','macro','წყალი','Water','მლ','ml',0],
+ ['ca','mineral','კალციუმი','Calcium','მგ','mg',0],['fe','mineral','რკინა','Iron','მგ','mg',1],['mg','mineral','მაგნიუმი','Magnesium','მგ','mg',0],['p','mineral','ფოსფორი','Phosphorus','მგ','mg',0],
+ ['k','mineral','კალიუმი','Potassium','მგ','mg',0],['na','mineral','ნატრიუმი','Sodium','მგ','mg',0],['zn','mineral','თუთია','Zinc','მგ','mg',1],
+ ['vita','vitamin','ვიტამინი A','Vitamin A','მკგ','µg',0],['vitc','vitamin','ვიტამინი C','Vitamin C','მგ','mg',1],['vitd','vitamin','ვიტამინი D','Vitamin D','მკგ','µg',1],['vite','vitamin','ვიტამინი E','Vitamin E','მგ','mg',1],
+ ['vitk','vitamin','ვიტამინი K','Vitamin K','მკგ','µg',1],['b1','vitamin','B1 (თიამინი)','B1 (thiamin)','მგ','mg',2],['b2','vitamin','B2 (რიბოფლავინი)','B2 (riboflavin)','მგ','mg',2],['b3','vitamin','B3 (ნიაცინი)','B3 (niacin)','მგ','mg',1],
+ ['b6','vitamin','B6','B6','მგ','mg',2],['b12','vitamin','B12','B12','მკგ','µg',1],['folate','vitamin','ფოლატი','Folate','მკგ','µg',0],
+];
+/* [infant 7-12 mo, toddler 1-3 y, UL infant, UL toddler] */
+const DRI={
+ kcal:[null,null], protein:['w1.2',13], fat:[30,null], satfat:[null,null], carb:[95,130], sugar:[null,null], fiber:[null,19], water:[800,1300],
+ ca:[260,700,1500,2500], fe:[11,7,40,40], mg:[75,80], p:[275,460], k:[860,2000], na:[370,800], zn:[3,3,5,7],
+ vita:[500,300,600,600], vitc:[50,15], vitd:[10,15,38,63], vite:[5,6], vitk:[2.5,30], b1:[.3,.5], b2:[.4,.5], b3:[4,6], b6:[.3,.5], b12:[.5,.9], folate:[80,150],
+};
+const TYPE={kcal:'EER',protein:'RDA',fe:'RDA',zn:'RDA'};
+const DESC={
+ kcal:['ენერგია ზრდისა და აქტივობისთვის.','Energy for growth and activity.'],protein:['კუნთებისა და ქსოვილების ასაგებად.','Builds muscle and tissue.'],fat:['ტვინის განვითარება და ენერგია.','Brain development and energy.'],
+ satfat:['საერთო ცხიმის ნაწილი.','Part of total fat.'],carb:['ტვინის ენერგიის მთავარი წყარო.','Main fuel for the brain.'],sugar:['ბუნებრივი შაქრები ხილსა და რძეში.','Natural sugars in fruit and milk.'],
+ fiber:['მხარს უჭერს მონელებას და მრავალფეროვანი მცენარეული საკვებით იზრდება.','Supports digestion; rises with variety of plant foods.'],water:['საერთო წყალი სასმელიდან და საკვებიდან.','Total water from drinks and food.'],
+ ca:['ძვლები და კბილები.','Bones and teeth.'],fe:['ანემიის პრევენცია. დაბადებისას დაგროვილი მარაგი დაახლოებით 6 თვეზე მცირდება.','Prevents anemia. Stores from birth run low around 6 months.'],
+ mg:['კუნთები და ნერვები.','Muscles and nerves.'],p:['ძვლები და უჯრედის ენერგია.','Bones and cell energy.'],k:['სითხის ბალანსი, გული და კუნთები.','Fluid balance, heart and muscle.'],
+ na:['საჭიროა მცირე რაოდენობით. მარილი საკვებს არ დაუმატოთ.','Needed in small amounts. Don\'t add salt to food.'],zn:['იმუნიტეტი და ზრდა.','Immunity and growth.'],
+ vita:['მხედველობა და იმუნური დაცვა.','Vision and immune defence.'],vitc:['ხელს უწყობს რკინის ათვისებას.','Helps absorb iron.'],vitd:['კალციუმის ათვისება და ძვლების ჯანმრთელობა.','Calcium absorption and bone health.'],
+ vite:['ანტიოქსიდანტი, იცავს უჯრედებს.','Antioxidant that protects cells.'],vitk:['სისხლის შედედება.','Blood clotting.'],b1:['საკვების ენერგიად გარდაქმნა.','Turns food into energy.'],
+ b2:['ენერგეტიკული ცვლა, კანი და თვალები.','Energy metabolism, skin and eyes.'],b3:['ენერგეტიკული ცვლა და ნერვული სისტემა.','Energy metabolism and nervous system.'],b6:['ცილის ცვლა და ტვინის განვითარება.','Protein metabolism and brain development.'],
+ b12:['ნერვები და სისხლის უჯრედები; გვხვდება ცხოველურ საკვებში.','Nerves and blood cells; found in animal foods.'],folate:['უჯრედების ზრდა და სისხლწარმოქმნა.','Cell growth and blood formation.'],
+};
+const SLOTS=['breakfast','snackam','lunch','snackpm','dinner','milk'];
+const CATS=['fruit','veg','grain','meat','fish','legume','egg','dairy','nut','oil','herb','milk','other'];
+/* per 100 g/ml, order = NUT order. [id, emoji, cat, ka, en, bg, data, tipKa, tipEn] */
+const PRODUCTS=[
+ ['apple','🍎','fruit','ვაშლი','Apple','--apricot-soft',[52,.3,.2,.04,13.8,10.4,2.4,85.6,6,.12,5,11,107,1,.04,3,4.6,0,.18,2.2,.017,.026,.091,.041,0,3],'ამოიყვანეთ ან გამოაცხვეთ და დაადულეთ პიურედ; 6–8 თვეზე ნედლს არ მისცემთ ნაჭრებად.','Steam or bake and puree; avoid raw chunks at 6–8 months.'],
+ ['avocado','🥑','fruit','ავოკადო','Avocado','--green-soft',[160,2,14.7,2.1,8.5,.7,6.7,73.2,12,.55,29,52,485,7,.64,7,10,0,2.07,21,.067,.13,1.74,.257,0,81],'დაჭყლიტეთ ჩანგლით; კარგი ჯანსაღი ცხიმის წყაროა.','Mash with a fork; a good source of healthy fats.'],
+ ['banana','🍌','fruit','ბანანი','Banana','--butter-soft',[89,1.1,.3,.1,22.8,12.2,2.6,74.9,5,.26,27,22,358,1,.15,3,8.7,0,.1,.5,.031,.073,.665,.367,0,20],'დაჭყლიტეთ ან მისცემთ გრძელ ნაჭრებად ჭამის სწავლისას.','Mash, or offer as a long piece for self-feeding.'],
+ ['pear','🍐','fruit','მსხალი','Pear','--green-soft',[57,.4,.1,.01,15.2,9.8,3.1,83.7,9,.18,7,12,116,1,.1,1,4.3,0,.12,4.4,.012,.026,.161,.029,0,7],'მომწიფებული მსხალი აორთქლეთ და გახეხეთ; ეხმარება ყაბზობას.','Steam ripe pear and puree; can help with constipation.'],
+ ['blueberry','🫐','fruit','მოცვი','Blueberry','--blue-soft',[57,.7,.3,.03,14.5,10,2.4,84.2,6,.28,6,12,77,1,.16,3,9.7,0,.57,19.3,.037,.041,.418,.052,0,6],'მთლიანი კენკრა დაჭყლიტეთ, რომ დახრჩობის რისკი არ იყოს.','Crush whole berries to avoid a choking risk.'],
+ ['strawberry','🍓','fruit','მარწყვი','Strawberry','--apricot-soft',[32,.7,.3,.02,7.7,4.9,2,90.9,16,.41,13,24,153,1,.14,1,58.8,0,.29,2.2,.024,.022,.386,.047,0,24],'გახეხეთ ან დაჭერით წვრილად; შეიძლება კანზე გამონაყარი გამოიწვიოს, დააკვირდით.','Mash or slice thin; can cause skin rash in some babies, watch closely.'],
+ ['sweetpotato','🍠','veg','ტკბილი კარტოფილი','Sweet potato','--apricot-soft',[90,2,.15,.03,20.7,6.5,3.3,75.8,38,.69,27,54,475,36,.32,961,19.6,0,.71,2.3,.1,.11,1.49,.29,0,6],'გამოაცხვეთ და დაჭყლიტეთ; A ვიტამინის ძლიერი წყაროა.','Bake and mash; a strong source of vitamin A.'],
+ ['spinach','🥬','veg','ისპანახი','Spinach','--green-soft',[23,2.9,.4,.06,3.6,.4,2.2,91.4,99,2.71,79,49,558,79,.53,469,28.1,0,2.03,482.9,.078,.189,.724,.195,0,194],'მოხარშეთ და დაადულეთ; შეურიეთ სხვა ბოსტნეულს.','Cook and blend; mix with other vegetables.'],
+ ['broccoli','🥦','veg','ბროკოლი','Broccoli','--green-soft',[34,2.8,.4,.04,6.6,1.7,2.6,89.3,47,.73,21,66,316,33,.41,31,89.2,0,.78,101.6,.071,.117,.639,.175,0,63],'აორთქლეთ რბილად; პატარა ყლორტი კარგია ხელით ასაღებად.','Steam until soft; small florets work for self-feeding.'],
+ ['carrot','🥕','veg','სტაფილო','Carrot','--apricot-soft',[41,.9,.2,.04,9.6,4.7,2.8,88.3,33,.3,12,35,320,69,.24,835,5.9,0,.66,13.2,.066,.058,.983,.138,0,19],'მოხარშეთ სანამ გახდება ძალიან რბილი; ნედლი სტაფილო დახრჩობის რისკია.','Cook until very soft; raw carrot is a choking hazard.'],
+ ['peas','🫛','veg','მწვანე ბარდა','Green peas','--green-soft',[81,5.4,.4,.07,14.5,5.7,5.1,78.9,25,1.47,33,108,244,5,1.24,38,40,0,.13,24.8,.266,.132,2.09,.169,0,65],'მოხარშეთ და გახეხეთ; კანი დაჭყლიტეთ.','Cook and mash; crush the skins.'],
+ ['squash','🎃','veg','გოგრა (ბატერნატი)','Butternut squash','--butter-soft',[45,1,.1,.02,11.7,2.2,2,86.4,48,.7,34,33,352,4,.15,532,21,0,1.44,1.1,.1,.02,1.2,.154,0,27],'გამოაცხვეთ და გახეხეთ; ტკბილი გემო უყვართ.','Roast and puree; babies like the sweet taste.'],
+ ['oats','🥣','protein','შვრიის ფაფა','Oatmeal','--butter-soft',[71,2.5,1.5,.26,12,.3,1.7,83.6,9,.9,27,77,70,49,.99,0,0,0,.08,.4,.076,.019,.22,.01,0,6],'მოხარშეთ წყალზე ან რძეზე, შაქრისა და მარილის გარეშე.','Cook in water or milk, with no sugar or salt.'],
+ ['lentils','🫘','protein','წითელი ოსპი','Red lentils','--apricot-soft',[116,9,.4,.05,20.1,1.8,7.9,69.6,19,3.33,36,180,369,2,1.27,0,1.5,0,.11,1.7,.169,.073,1.06,.178,0,181],'კარგად მოხარშეთ და დაადულეთ; მცენარეული რკინის წყაროა, C ვიტამინთან ერთად უკეთ ითვისება.','Cook well and blend; plant iron absorbs better with vitamin C.'],
+ ['eggyolk','🥚','protein','კვერცხის გული','Egg yolk','--butter-soft',[322,15.9,26.5,9.55,3.6,.6,0,52.9,129,2.73,5,390,109,48,2.3,381,0,5.4,2.58,.7,.176,.528,.024,.35,1.95,146],'კარგად მოხარშეთ და დაიჭყლიტეთ. ალერგენია, პირველად მცირე რაოდენობით.','Cook hard and mash. Common allergen, start with a small amount.'],
+ ['salmon','🐟','protein','ველური ორაგული','Wild salmon','--blue-soft',[182,25.4,8.1,1.3,0,0,0,64,13,.8,37,325,628,56,.7,12,0,11,1.1,.5,.34,.12,9,.94,3.2,29],'კარგად მოხარშეთ და ძვლები გულდასმით ამოაცალეთ; D ვიტამინისა და ომეგა-3 წყარო.','Cook thoroughly and remove all bones; source of vitamin D and omega-3.'],
+ ['chicken','🍗','protein','ქათმის მკერდი (ფილე)','Chicken breast','--apricot-soft',[165,31,3.6,1,0,0,0,65,15,1.04,29,228,256,74,1,6,0,.1,.27,.3,.07,.114,13.7,.6,.34,4],'მოხარშეთ და დაადულეთ ბულიონთან ერთად ან დაჭერით ძაფებად.','Cook and blend with broth, or shred into strands.'],
+ ['poult','🐤','protein','წიწილა','Young chicken','--butter-soft',[209,26,10.9,3,0,0,0,61,11,1.3,23,200,240,95,2.4,18,0,.1,.3,2.4,.07,.2,6.3,.3,.4,7],'კარგად მოხარშეთ, ძვლები და კანი მოაცილეთ; ბარკალი უფრო რკინიანია.','Cook thoroughly, remove bones and skin; thigh meat has more iron.'],
+ ['beef','🥩','protein','საქონლის ხორცი','Beef','--danger-soft',[217,26.1,11.8,4.7,0,0,0,60,18,2.7,21,198,318,72,5.7,7,0,.1,.4,1.5,.05,.18,5.5,.37,2.6,9],'რკინისა და თუთიის კარგი წყაროა; დაადულეთ ან დაფქვით ძალიან წვრილად.','Great source of iron and zinc; blend or mince very fine.'],
+ ['veal','🍖','protein','ხბოს ხორცი','Veal','--apricot-soft',[172,31.8,4.7,1.8,0,0,0,63,13,.9,26,246,330,87,3.9,0,0,.1,.2,.5,.06,.3,9.7,.4,1.2,10],'ნაზი ხორცია; კარგად მოხარშეთ და დაადულეთ.','A tender meat; cook well and blend.'],
+ ['rabbit','🐇','protein','კურდღლის ხორცი','Rabbit','--lav-soft',[173,33,3.5,1.1,0,0,0,62,18,3.3,22,300,330,47,2.8,0,0,0,.5,1.5,.08,.2,8.5,.5,7.1,8],'მჭლე და ადვილად მოსანელებელია; ძვლები ყურადღებით მოაცილეთ.','Lean and easy to digest; remove small bones carefully.'],
+ ['quail','🪶','protein','მწყერის ხორცი','Quail','--lav-soft',[227,25.1,13.2,3.6,0,0,0,60,15,4.5,25,263,237,50,2.2,0,0,.1,.7,.5,.2,.4,8,.6,.6,10],'კარგად მოხარშეთ, ძვლები და კანი მოაცილეთ.','Cook thoroughly, remove bones and skin.'],
+ ['yogurt','🥛','protein','ნატურალური იოგურტი','Plain yogurt','--blue-soft',[61,3.5,3.3,2.1,4.7,4.7,0,88,121,.05,12,95,155,46,.59,27,.5,.1,.07,.2,.029,.14,.08,.032,.37,7],'აირჩიეთ უშაქრო, სრული ცხიმიანობის; შეურიეთ ხილის პიურეს.','Choose unsweetened, full-fat; stir in fruit puree.'],
+ ['breastmilk','🤱','milk','დედის რძე','Breast milk','--lav-soft',[70,1,4.4,2,6.9,6.9,0,87.5,32,.03,3,14,51,17,.17,61,5,.1,.08,.3,.014,.036,.18,.011,.05,5],'რჩება კვების მთავარ წყაროდ პირველი წლის განმავლობაში.','Stays a main source of nutrition through the first year.'],
+ ['formula','🍼','milk','ჩვილის ადაპტირებული ნარევი','Infant formula','--blue-soft',[67,1.4,3.5,1.4,7.5,7.2,0,88,50,1.2,5.5,28,70,18,.5,63,7.5,1.1,.9,5,.06,.09,.7,.04,.2,10],'მოამზადეთ ქარხნის ინსტრუქციით; წყლის დოზა არ შეცვალოთ.','Prepare exactly as the label says; don\'t change the water ratio.'],
+];
+const EXTRA=[];
+function X(id,cat,ka,en,d){EXTRA.push({id,cat,ka,en,d})}
+function XA(id,cat,ka,en,src){const o=EXTRA.find(e=>e.id===src);EXTRA.push({id,cat,ka,en,d:o.d.slice()})}
+function XC(id,cat,ka,en,src,f){const o=EXTRA.find(e=>e.id===src);EXTRA.push({id,cat,ka,en,calc:true,d:o.d.map((v,i)=>i===7?+((1-f)*100+v*f).toFixed(1):+(v*f).toFixed(3))})}
+/*__DATA__*/
+const SKIP_EXTRA=['chickenbreast','oatmealcooked','quailmeat'];
+const CATMAP={oats:'grain',lentils:'legume',eggyolk:'egg',salmon:'fish',chicken:'meat',poult:'meat',beef:'meat',veal:'meat',rabbit:'meat',quail:'meat',yogurt:'dairy',breastmilk:'milk',formula:'milk'};
+const CATEMOJI={fruit:'🍎',veg:'🥕',grain:'🌾',meat:'🥩',fish:'🐟',legume:'🫘',egg:'🥚',dairy:'🧀',nut:'🥜',oil:'🫒',herb:'🌿',milk:'🍼',other:'🍽️'};
+const CATBG={fruit:'--apricot-soft',veg:'--green-soft',grain:'--butter-soft',meat:'--danger-soft',fish:'--blue-soft',legume:'--apricot-soft',egg:'--butter-soft',dairy:'--blue-soft',nut:'--apricot-soft',oil:'--butter-soft',herb:'--green-soft',milk:'--lav-soft',other:'--surface2'};
+const MERCURY={salmon:'low',sardine:'low',herring:'low',atlmackerel:'low',cod:'low',hake:'low',pollock:'low',tilapia:'low',flounder:'low',perch:'low',trout:'low',shrimp:'low',mussel:'low',oyster:'low',squid:'low',crab:'low',anchovy:'low',seabream:'low',lobster:'low',octopus:'low',carp:'low',mackerel:'mid',halibut:'mid',tuna:'mid',seabass:'mid',sturgeon:'mid'};
+const LIVER=['chickenliver','beefliver','porkliver'];
+const DRIEDF=['raisins','prunes','driedapricot','dates','driedfigs','driedcranberries','driedapple'];
+const BABYCER=['babyricecereal','babyricecerealprep','babyoatcereal','babyoatcerealprep'];
+const PROD={};
+function rebuildProd(){
+ Object.keys(PROD).forEach(k=>delete PROD[k]);
+ const cg=S.catalog||{added:[],over:{},deleted:[]};
+ const add=o=>{const p=Object.assign({emoji:(typeof EMO!=='undefined'&&EMO[o.id])||CATEMOJI[o.cat]||'🍽️',bg:CATBG[o.cat]||'--surface2',tk:'',te:'',nk:'',ne:'',photo:'',mercury:'',fatPct:null,addedSugar:false,custom:false},o);p.unit=o.unit||(p.cat==='milk'?'ml':'g');PROD[p.id]=p};
+ PRODUCTS.forEach(a=>add({id:a[0],emoji:a[1],cat:CATMAP[a[0]]||a[2],ka:a[3],en:a[4],bg:a[5],d:a[6].slice(),tk:a[7],te:a[8]}));
+ EXTRA.forEach(e=>{if(PROD[e.id]||SKIP_EXTRA.includes(e.id))return;add(Object.assign({},e,{d:e.d.slice()}))});
+ Object.values(PROD).forEach(p=>{
+  if(MERCURY[p.id])p.mercury=MERCURY[p.id];
+  if(p.cat==='dairy'){p.fatPct=p.d[2]}
+  if(LIVER.includes(p.id)){p.nk='ღვიძლი რკინისა და A ვიტამინის მდიდარი წყაროა, მაგრამ A ვიტამინის მაღალი შემცველობის გამო ხშირად ან დიდი რაოდენობით არ მიეცეთ.';p.ne='Liver is rich in iron and vitamin A, but because of the very high vitamin A it should not be given often or in large portions.'}
+  else if(DRIEDF.includes(p.id)){p.nk='გამომშრალი ხილი: წყლის შემცირების გამო 100 გ-ზე კალორიები და შაქარი გაცილებით მეტია, ვიდრე ახალ ხილში.';p.ne='Dried fruit: with the water removed, calories and sugars per 100 g are much higher than in fresh fruit.'}
+  else if(BABYCER.includes(p.id)){p.nk='ტიპური მნიშვნელობებია რკინით გამდიდრებული ჩვილის ფაფისთვის. ზუსტი მონაცემისთვის შეცვალეთ თქვენი პროდუქტის ეტიკეტის მიხედვით.';p.ne='Typical values for an iron-fortified infant cereal. Edit to match the label of the product you use.'}
+  else if(p.calc){p.nk='მოხარშული ვერსია გამოთვლილია მშრალი პროდუქტიდან წყლის მიღების კოეფიციენტით.';p.ne='The cooked version is calculated from the dry product using a water-uptake factor.'}
+  else if(p.cat==='grain'&&/\(dry/.test(p.en)){p.nk='მშრალი პროდუქტია. წყლის დამატება 100 გ-ზე კვებით მაჩვენებლებს ცვლის, ამიტომ მოხარშულისთვის გამოიყენეთ მოხარშული ჩანაწერი.';p.ne='Dry product. Added water changes the values per 100 g, so use the cooked entry for prepared food.'}
+  else if(p.id==='egg'||p.id==='eggwhite'||p.id==='eggyolk'||p.id==='quaileggs'){p.nk='კვერცხის ალერგენია. მთლიანი კვერცხი, გული და ცილა ცალ-ცალკე ჩანაწერებადაა.';p.ne='Common allergen. Whole egg, yolk and white are separate entries.'}
+ });
+ Object.keys(cg.over||{}).forEach(id=>{if(PROD[id])Object.assign(PROD[id],cg.over[id])});
+ (cg.added||[]).forEach(o=>add(Object.assign({},o,{custom:true})));
+ (cg.deleted||[]).forEach(id=>delete PROD[id]);
+}
+// the order above gives 25 products? count check happens in console
+/* ===================== state ===================== */
+const KEY='growly.v2';
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const addDays=(s,n)=>{const d=new Date(s+'T12:00:00');d.setDate(d.getDate()+n);return ymd(d)};
+const uid=()=>Math.random().toString(36).slice(2,10);
+const tok=()=>{const a='abcdefghijkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789';let s='';for(let i=0;i<26;i++)s+=a[Math.floor(Math.random()*a.length)];return s};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function seed(){
+ const today=ymd(new Date()); const d=new Date(); d.setMonth(d.getMonth()-8); d.setDate(d.getDate()-9);
+ const members=[{id:'m1',name:'მარიამი',role:'primary',rel:'mother'},{id:'m2',name:'გიორგი',role:'parent',rel:'father'},{id:'m3',name:'ნათია',role:'caregiver',rel:'other'}];
+ const c={id:'c1',name:'ლუკა',dob:ymd(d),sex:'male',custom:{},weights:[
+   {id:'w1',date:addDays(today,-62),time:'09:00',kg:7.4,by:'მარიამი'},{id:'w2',date:addDays(today,-31),time:'09:10',kg:8.0,by:'მარიამი'},{id:'w3',date:addDays(today,-4),time:'18:30',kg:8.5,by:'გიორგი'}],meals:[],tastes:[]};
+ const tpl=[
+  [['breakfast',[['oats',60],['banana',40]]],['snackam',[['apple',50]]],['lunch',[['sweetpotato',50],['chicken',30],['broccoli',30]],'puree',150,95],['snackpm',[['yogurt',60],['blueberry',20]]],['dinner',[['carrot',40],['lentils',40],['eggyolk',8]]],['milk',[['breastmilk',160]]],['milk',[['formula',120]]]],
+  [['breakfast',[['oats',60],['pear',40]]],['lunch',[['squash',50],['beef',25],['peas',30]],'puree',140,100],['snackpm',[['banana',50],['yogurt',50]]],['dinner',[['sweetpotato',50],['salmon',30],['spinach',15]]],['milk',[['breastmilk',180]]],['milk',[['formula',150]]]],
+  [['breakfast',[['oats',70],['apple',40]]],['snackam',[['pear',50]]],['lunch',[['carrot',50],['veal',30],['broccoli',30]],'puree',150,90],['dinner',[['lentils',50],['squash',40],['avocado',null]]],['milk',[['breastmilk',150]]],['milk',[['formula',180]]]]];
+ for(let off=-6;off<=0;off++){
+  const day=addDays(today,off); const t=tpl[(off+12)%3];
+  t.forEach((s,i)=>{ if(off===0 && !['breakfast','snackam','milk'].includes(s[0])) return;
+    const m={id:uid(),date:day,slot:s[0],mode:s[2]||'weighed',batch:s[3]||'',eaten:s[4]||'',items:s[1].map(x=>({pid:x[0],g:x[1]})),by:'მარიამი',upd:off%2?'გიორგი':'მარიამი'};
+    c.meals.push(m)});
+ }
+ c.tastes=[
+  {id:uid(),pid:'banana',date:addDays(today,-45),texture:'mashed',reaction:'liked',allergy:'none',symptoms:[],notes:'',by:'მარიამი',upd:'მარიამი'},
+  {id:uid(),pid:'eggyolk',date:addDays(today,-30),texture:'mashed',reaction:'neutral',allergy:'none',symptoms:[],notes:'',by:'მარიამი',upd:'მარიამი'},
+  {id:uid(),pid:'strawberry',date:addDays(today,-12),texture:'mashed',reaction:'liked',allergy:'yes',symptoms:['rash','redness'],notes:'ნიკაპზე მცირე გამონაყარი 20 წუთში. მოვიდა თავისით.',by:'გიორგი',upd:'გიორგი'},
+  {id:uid(),pid:'avocado',date:addDays(today,-3),texture:'puree',reaction:'curious',allergy:'none',symptoms:[],notes:'',by:'მარიამი',upd:'მარიამი'}];
+ return {v:1,demo:true,members,children:[c],invites:[],catalog:{added:[],over:{},deleted:[]},recipes:seedRecipes(),session:null,prefs:{lang:'ka',theme:'system',me:'m1',child:'c1'}};
+}
+function load(){try{const r=localStorage.getItem(KEY);return r?JSON.parse(r):null}catch(e){return null}}
+function persist(){try{localStorage.setItem(KEY,JSON.stringify(ST))}catch(e){}}
+let ST=null,F=null;
+const S={};
+function boot(){ST=load()||{v:2};ST.accounts=ST.accounts||[];ST.families=ST.families||{};ST.catalog=ST.catalog||{added:[],over:{},deleted:[]};if(!ST.recipesSeeded&&!(ST.recipes&&ST.recipes.length)){ST.recipes=seedRecipes();}ST.recipesSeeded=1;ST.recipes=ST.recipes||[];persist();ST.prefs=ST.prefs||{lang:'ka',theme:'system'};ST.session=ST.session||null;attach();rebuildProd()}
+const ui={tab:'tracker',aq:'',acat:'all',date:ymd(new Date()),view:'day',tasteFilter:'all',pcat:'all',pq:'',psort:'name'};
+const validTab=h=>['tracker','products','recipes','tastes','settings'].includes(h)||(h==='admin'&&isAdmin());
+function viewTab(){switch(ui.tab){case 'tracker':return viewTracker();case 'products':return viewProducts();case 'recipes':return viewRecipes();case 'tastes':return viewTastes();case 'admin':return viewAdmin();default:return viewFamily()}}
+const lang=()=>S.prefs.lang==='en'?1:0;
+const t=k=>{const v=T[k];return v?v[lang()]:k};
+const ADMIN_EMAIL='mariam.nakopia5@gmail.com';
+const isAdmin=()=>{const a=acct();return !!(a&&a.admin)};
+const canEdit=()=>isAdmin()||me().role!=='caregiver';
+const child=()=>S.children.find(c=>c.id===S.prefs.child)||S.children[0];
+const pname=id=>{const p=PROD[id];return p?(lang()?p.en:p.ka):id};
+const nname=n=>lang()?n[3]:n[2], nunit=n=>lang()?n[5]:n[4];
+
+/* ===================== nutrition math ===================== */
+function ageMonths(dob,date){const a=new Date(dob+'T12:00:00'),b=new Date(date+'T12:00:00');let m=(b.getFullYear()-a.getFullYear())*12+b.getMonth()-a.getMonth();if(b.getDate()<a.getDate())m--;return Math.max(0,m)}
+function weightAt(c,date){const ws=[...c.weights].sort((x,y)=>(x.date+x.time).localeCompare(y.date+y.time));let w=null;for(const x of ws){if(x.date<=date)w=x}return (w||ws[0]||{kg:8}).kg}
+function eer(months,w){const base=89*w-100;if(months<=3)return base+175;if(months<=6)return base+56;if(months<=12)return base+22;return base+20}
+function targets(c,date){
+ const mo=ageMonths(c.dob,date), w=weightAt(c,date), tod=mo>=13?1:0, out=[];
+ NUT.forEach((n,i)=>{
+  const k=n[0], d=DRI[k]; let v=null, ul=null;
+  if(k==='kcal') v=Math.round(eer(mo,w));
+  else{ let x=d[tod]; if(x==='w1.2')x=1.2*w; if(typeof d[0]==='string'&&tod===0)x=1.2*w; v=x===undefined?null:x; if(d.length>2)ul=d[2+tod]; }
+  let custom=false; const cv=c.custom&&c.custom[k]; if(cv!=null&&cv!==''&&!isNaN(cv)){v=+cv;custom=true}
+  const type=v==null?'Ref':(custom?(TYPE[k]||'AI'):(TYPE[k]||(k==='carb'&&tod?'RDA':'AI')));
+  out.push({v,ul,type,custom});
+ });
+ return out;
+}
+function mealScale(m){return m.mode==='puree'&&+m.batch>0?(+m.eaten||0)/+m.batch:1}
+function mealTotals(m){
+ const n=new Array(26).fill(0);let milk=0,solids=0;const unknown=[];const sc=mealScale(m);
+ for(const it of m.items){const p=PROD[it.pid];if(!p)continue;
+  if(it.g===null||it.g===''||it.g===undefined||isNaN(it.g)){unknown.push(it.pid);continue}
+  const g=+it.g*sc;for(let i=0;i<26;i++)n[i]+=p.d[i]*g/100; if(p.cat==='milk')milk+=g;else solids+=g;}
+ return {n,milk,solids,unknown};
+}
+function dayTotals(c,date){
+ const n=new Array(26).fill(0);let milk=0,solids=0;const unknown=[];let count=0;
+ for(const m of c.meals){if(m.date!==date)continue;count++;const r=mealTotals(m);r.n.forEach((v,i)=>n[i]+=v);milk+=r.milk;solids+=r.solids;r.unknown.forEach(u=>unknown.push({pid:u,slot:m.slot}))}
+ return {n,milk,solids,unknown,count};
+}
+function fmt(v,dec){if(v==null||isNaN(v))return '–';return (+v).toLocaleString(lang()?'en-US':'en-US',{minimumFractionDigits:0,maximumFractionDigits:dec})}
+function fmtN(i,v){const dec=NUT[i][6];return fmt(v,v>0&&v<1&&dec===0?1:dec)}
+
+/* ===================== UI helpers ===================== */
+function toast(msg){const el=document.getElementById('toast');el.textContent=msg;el.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>el.style.display='none',2200)}
+function openModal(html){const m=document.getElementById('modal');m.innerHTML='<div class="sheet">'+html+'</div>';m.classList.add('open');m.scrollTop=0;document.body.style.overflow='hidden'}
+function closeModal(){const m=document.getElementById('modal');m.classList.remove('open');m.innerHTML='';document.body.style.overflow='';modalCtx=null}
+let modalCtx=null;
+function guard(){if(!canEdit()){toast(t('noPerm'));return false}return true}
+const KA_M=['იანვარი','თებერვალი','მარტი','აპრილი','მაისი','ივნისი','ივლისი','აგვისტო','სექტემბერი','ოქტომბერი','ნოემბერი','დეკემბერი'];
+const KA_MS=['იან','თებ','მარ','აპრ','მაი','ივნ','ივლ','აგვ','სექ','ოქტ','ნოე','დეკ'];
+const KA_D=['კვირა','ორშაბათი','სამშაბათი','ოთხშაბათი','ხუთშაბათი','პარასკევი','შაბათი'];
+const KA_DS=['კვი','ორშ','სამ','ოთხ','ხუთ','პარ','შაბ'];
+function wdShort(s){const d=new Date(s+'T12:00:00');return lang()?d.toLocaleDateString('en-GB',{weekday:'short'}):KA_DS[d.getDay()]}
+function dateLabel(s,opts){const d=new Date(s+'T12:00:00');opts=opts||{day:'numeric',month:'short'};
+ if(lang())return d.toLocaleDateString('en-GB',opts);
+ const long=opts.month==='long';const parts=[];
+ if(opts.weekday)parts.push(KA_D[d.getDay()]+',');
+ parts.push(d.getDate(),long?KA_M[d.getMonth()]:KA_MS[d.getMonth()]);if(opts.year)parts.push(d.getFullYear());return parts.join(' ')}
+const unitLbl=p=>lang()?p.unit:(p.unit==='g'?'გ':'მლ');
+function applyTheme(){const r=document.documentElement;if(S.prefs.theme==='system')r.removeAttribute('data-theme');else r.setAttribute('data-theme',S.prefs.theme);document.documentElement.lang=lang()?'en':'ka'}
+
+/* ===================== render shell ===================== */
+const LOGO='<svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="var(--green-soft)"/><path d="M16 26V14" stroke="var(--green)" stroke-width="2.4" stroke-linecap="round"/><path d="M16 15c0-5 3.5-7.5 8-7.5 0 5-3 7.5-8 7.5z" fill="var(--green)"/><path d="M16 19c0-4-2.8-6-6.5-6 0 4 2.4 6 6.5 6z" fill="var(--butter)"/></svg>';
+function render(){
+ applyTheme();
+ const c=child();
+ const tabs=[['tracker','tracker'],['tastes','tastes'],['recipes','recipes'],['products','products'],['settings','settings']];
+ if(isAdmin())tabs.push(['admin','admin']);
+ const m=me();
+ document.getElementById('app').innerHTML=`
+ <header class="top"><div class="wrap">
+  <div class="bar">
+   <div class="brand">${LOGO}<span>SproutSpoon</span></div>
+   <div class="ctl">
+    <label class="row small muted" style="gap:6px"><span>${t('child')}</span><select class="sel" data-chg="child" aria-label="${t('child')}">${S.children.map(x=>`<option value="${x.id}" ${x.id===c.id?'selected':''}>${esc(x.name)}</option>`).join('')}</select></label>
+    <label class="row small muted" style="gap:6px"><span>${t('viewingAs')}</span><select class="sel" data-chg="me" aria-label="${t('viewingAs')}">${S.members.map(x=>`<option value="${x.id}" ${x.id===m.id?'selected':''}>${esc(x.name)} · ${t('role'+x.role)}</option>`).join('')}</select></label>
+    <button class="iconbtn" data-act="lang" aria-label="Language">${lang()?'ქართ':'EN'}</button>
+    <button class="iconbtn" data-act="theme" aria-label="Theme">${t('theme_'+S.prefs.theme)}</button>
+    ${isAdmin()?`<span class="chip g">Admin</span><button class="iconbtn" data-act="signout">${t('signout')}</button>`:`<button class="iconbtn" data-act="signin">${t('signin')}</button>`}
+   </div>
+  </div>
+  <nav class="tabs" aria-label="Sections">${tabs.map(x=>`<button data-act="tab" data-v="${x[0]}" ${ui.tab===x[0]?'aria-current="page"':''}>${t(x[1])}</button>`).join('')}</nav>
+ </div></header>
+ <main class="wrap">
+  ${S.demo?`<div class="demo"><span>${t('demoNote')}</span><span class="row"><button class="btn sm ghost" data-act="register">${t('newFamily')}</button><button class="btn sm ghost" data-act="resetdemo">${t('resetDemo')}</button></span></div>`:''}
+  ${!canEdit()?`<div class="ro">${t('readOnly')}</div>`:''}
+  <div id="view">${viewTab()}</div>
+  <p class="disc">${t('disclaimer')} ${t('sources')}</p>
+ </main>`;
+ if(location.hash.slice(1)!==ui.tab){try{history.replaceState(null,'','#'+ui.tab)}catch(e){}}
+}
+
+/* ===================== tracker ===================== */
+function weekStart(s){const d=new Date(s+'T12:00:00');const wd=(d.getDay()+6)%7;d.setDate(d.getDate()-wd);return ymd(d)}
+function barCls(pct,ulHit){if(ulHit)return 'ul';if(pct>115)return 'over';if(pct<50)return 'lo';return ''}
+function viewTracker(){
+ const c=child(),date=ui.date,ws=weekStart(date),days=[0,1,2,3,4,5,6].map(i=>addDays(ws,i)),today=ymd(new Date());
+ 
+ const hasMeals=d=>c.meals.some(m=>m.date===d);
+ const strip=`<div class="week"><button class="iconbtn arrow" data-act="wk" data-v="-7" aria-label="${t('prevWeek')}">‹</button>${days.map(d=>`<button class="day" data-act="day" data-v="${d}" aria-pressed="${d===date}"><small>${wdShort(d)}</small><b>${+d.slice(8)}</b><span class="dot" style="${hasMeals(d)?'':'visibility:hidden'}"></span></button>`).join('')}<button class="iconbtn arrow" data-act="wk" data-v="7" aria-label="${t('nextWeek')}">›</button></div>`;
+ const head=`<div class="pagehead"><div><h2 class="sec">${dateLabel(date,{weekday:'long',day:'numeric',month:'long'})}${date===today?` <span class="chip g">${t('today')}</span>`:''}</h2><div class="muted small">${esc(c.name)} · ${ageMonths(c.dob,date)} ${t('ageMonths')} · ${fmt(weightAt(c,date),2)} ${t('kg')}</div></div>
+  <div class="row"><div class="seg" role="group"><button data-act="view" data-v="day" aria-pressed="${ui.view==='day'}">${t('dayView')}</button><button data-act="view" data-v="week" aria-pressed="${ui.view==='week'}">${t('weekView')}</button></div>${ui.view==='day'?'<button class="btn" data-act="addmeal" '+(canEdit()?'':'disabled')+'>+ '+t('addMeal')+'</button>':''}</div></div>`;
+ if(ui.view==='week') return head+strip+viewWeek(days);
+ const meals=c.meals.filter(m=>m.date===date);
+ const slotsHtml=SLOTS.map(s=>{
+  const ms=meals.filter(m=>m.slot===s);
+  return `<section class="slot"><div class="row"><h3>${t('slot_'+s)}</h3><button class="btn sm ghost sp" data-act="addmeal" data-slot="${s}" ${canEdit()?'':'disabled'}>+</button></div>
+  ${ms.length?ms.map(mealCard).join(''):`<div class="muted small" style="margin-top:4px">${t('nothingLogged')}</div>`}</section>`}).join('');
+ return head+strip+`<div class="tgrid"><div class="card">${slotsHtml}</div><aside class="side">${daySummary(c,date)}${weightCard(c)}</aside></div>`;
+}
+function mealCard(m){
+ const r=mealTotals(m);
+ const items=m.items.map(it=>{const p=PROD[it.pid];const unk=it.g===null||it.g===''||it.g===undefined;
+  return `<div class="item"><span>${p?p.emoji:''} ${esc(pname(it.pid))}</span><span class="${unk?'chip y':'muted'}">${unk?t('unknownQty'):fmt(+it.g,1)+' '+(p?unitLbl(p):'')}</span></div>`}).join('');
+ const pur=m.mode==='puree'?`<div class="chip l" style="margin-top:6px">${t('puree').split(' (')[0]} · ${fmt(+m.eaten,0)} / ${fmt(+m.batch,0)} ${lang()?'g':'გ'}</div>`:'';
+ return `<div class="meal">${items}${pur}
+  <div class="row small" style="margin-top:8px"><span class="chip g">${fmt(r.n[0],0)} ${nunit(NUT[0])}</span>
+  <span class="sp"></span>${canEdit()?`<button class="btn sm ghost" data-act="editmeal" data-id="${m.id}">${t('edit')}</button><button class="btn sm danger" data-act="delmeal" data-id="${m.id}">${t('del')}</button>`:''}</div>
+  <div class="audit">${t('createdBy')}: ${esc(m.by||'–')}${m.upd&&m.upd!==m.by?` · ${t('updatedBy')}: ${esc(m.upd)}`:''}</div></div>`;
+}
+function daySummary(c,date){
+ const tt=dayTotals(c,date),tg=targets(c,date);
+ const kcalPct=tg[0].v?tt.n[0]/tg[0].v*100:0;
+ const milkG=c.custom.milk!=null&&c.custom.milk!==''?+c.custom.milk:600, solG=c.custom.solids!=null&&c.custom.solids!==''?+c.custom.solids:150;
+ const mini=(label,val,goal,unit)=>`<div style="flex:1;min-width:120px"><div class="small muted">${label}</div><div style="font-weight:700">${fmt(val,0)} <span class="muted small">/ ${fmt(goal,0)} ${unit}</span></div><div class="bar-track" style="height:7px;margin-top:4px"><div class="bar-fill" style="width:${Math.min(100,val/goal*100)}%"></div></div></div>`;
+ const grp=g=>NUT.map((n,i)=>[n,i]).filter(x=>x[0][1]===g).map(([n,i])=>{
+  const v=tt.n[i],T0=tg[i],pct=T0.v?v/T0.v*100:null,ulHit=T0.ul!=null&&v>T0.ul;
+  return `<button class="nrow" data-act="ninfo" data-i="${i}"><span class="nm">${nname(n)}<span class="tag">${T0.type}${T0.custom?'*':''}</span></span>
+   <span class="bar-track">${pct!=null?`<span class="bar-fill ${barCls(pct,ulHit)}" style="display:block;width:${Math.min(100,pct)}%"></span>`:''}</span>
+   <span class="v">${fmtN(i,v)}${T0.v!=null?' / '+fmtN(i,T0.v):''} ${nunit(n)}${pct!=null?` · ${Math.round(pct)}%`:''}</span></button>`}).join('');
+ const unknown=tt.unknown.length?`<div class="grp">${t('unknownQty')}</div><div class="row">${[...new Set(tt.unknown.map(u=>u.pid))].map(id=>`<span class="chip y">${PROD[id].emoji} ${esc(pname(id))}</span>`).join('')}</div><div class="muted small">${t('unknownNote')}</div>`:'';
+ return `<div class="card"><div class="row" style="align-items:flex-end"><div><div class="small muted">${t('eerMeaning')}</div><div class="kc">${fmt(tt.n[0],0)}<span class="small muted" style="font-family:var(--body);font-weight:600"> / ${fmt(tg[0].v,0)} ${nunit(NUT[0])}</span></div></div><span class="chip g sp">${Math.round(kcalPct)}% ${t('ofGoal')}</span></div>
+  <div class="bar-track" style="margin:10px 0 14px"><div class="bar-fill ${barCls(kcalPct,false)}" style="width:${Math.min(100,kcalPct)}%"></div></div>
+  <div class="row" style="gap:14px">${mini(t('milk'),tt.milk,milkG,lang()?'ml':'მლ')}${mini(t('solids'),tt.solids,solG,lang()?'g':'გ')}</div>
+  ${unknown}
+  <div class="grp">${t('grp_macro')}</div>${grp('macro').replace(/^/,'')}
+  <div class="grp">${t('grp_mineral')}</div>${grp('mineral')}
+  <div class="grp">${t('grp_vitamin')}</div>${grp('vitamin')}
+  </div>`;
+}
+function weightCard(c){
+ const ws=[...c.weights].sort((a,b)=>(b.date+b.time).localeCompare(a.date+a.time));
+ return `<div class="card"><div class="row"><h3>${t('weightHist')}</h3><button class="btn sm sp" data-act="addweight" ${canEdit()?'':'disabled'}>+ ${t('addWeight')}</button></div>
+ <div class="stack" style="gap:6px;margin-top:10px">${ws.map(w=>`<div class="row small"><b>${fmt(w.kg,2)} ${t('kg')}</b><span class="muted">${dateLabel(w.date,{day:'numeric',month:'short',year:'numeric'})} ${esc(w.time||'')}</span><span class="muted">· ${esc(w.by||'')}</span>${canEdit()&&ws.length>1?`<button class="xbtn sp" data-act="delweight" data-id="${w.id}" aria-label="${t('del')}">×</button>`:''}</div>`).join('')}</div></div>`;
+}
+function viewWeek(days){
+ const c=child();const rows=days.map(d=>({d,tt:dayTotals(c,d),tg:targets(c,d)}));
+ const logged=rows.filter(r=>r.tt.count>0);
+ const maxK=Math.max(1,...rows.map(r=>Math.max(r.tt.n[0],r.tg[0].v||0)));
+ const chart=`<div class="wk">${rows.map(r=>{const h=r.tt.n[0]/maxK*100;const wdn=wdShort(r.d);
+  return `<div class="col"><span>${r.tt.count?fmt(r.tt.n[0],0):'–'}</span><div class="b" style="height:${h}%;${r.d===ui.date?'background:var(--butter)':''}"></div><span>${wdn}</span></div>`}).join('')}</div>`;
+ const keys=['fe','zn','ca','vitd','vita','vitc','folate','b12','kcal'];
+ const avg=keys.map(k=>{const i=NUT.findIndex(n=>n[0]===k);if(!logged.length)return null;
+  const a=logged.reduce((s,r)=>s+r.tt.n[i],0)/logged.length, tg=logged.reduce((s,r)=>s+(r.tg[i].v||0),0)/logged.length;
+  const pct=tg?a/tg*100:null;return `<div class="nrow" style="cursor:default"><span class="nm">${nname(NUT[i])}</span><span class="bar-track"><span class="bar-fill ${barCls(pct||0,false)}" style="display:block;width:${Math.min(100,pct||0)}%"></span></span><span class="v">${fmtN(i,a)} ${nunit(NUT[i])} · ${Math.round(pct||0)}%</span></div>`}).join('');
+ const unk=[...new Set(rows.flatMap(r=>r.tt.unknown.map(u=>u.pid)))];
+ return `<div class="tgrid"><div class="card"><h3>${t('weekSummary')}</h3><div class="muted small">${t('kcalPerDay')} · ${logged.length}/7 ${t('loggedDays')}</div>${chart}</div>
+ <div class="card"><h3>${t('avgPct')}</h3>${logged.length?avg:`<div class="empty" style="margin-top:10px">${t('nothingLogged')}</div>`}
+ ${unk.length?`<div class="grp">${t('unknownWeek')}</div><div class="row">${unk.map(id=>`<span class="chip y">${PROD[id].emoji} ${esc(pname(id))}</span>`).join('')}</div>`:''}</div></div>`;
+}
+
+/* ---- tracker actions: modals ---- */
+function productOptions(sel){
+ return CATS.map(cat=>`<optgroup label="${t('cat_'+cat)}">${Object.values(PROD).filter(p=>p.cat===cat).sort((a,b)=>pname(a.id).localeCompare(pname(b.id),lang()?'en':'ka')).map(p=>`<option value="${p.id}" ${p.id===sel?'selected':''}>${p.emoji} ${esc(pname(p.id))}</option>`).join('')}</optgroup>`).join('');
+}
+function openMeal(id,slot){
+ if(!guard())return;const c=child();
+ const ex=id?c.meals.find(m=>m.id===id):null;
+ const m=ex?JSON.parse(JSON.stringify(ex)):{id:uid(),date:ui.date,slot:slot||'breakfast',mode:'weighed',batch:'',eaten:'',items:[{pid:slot==='milk'?'breastmilk':'banana',g:''}]};
+ modalCtx={type:'meal',m,isNew:!ex};drawMeal();
+}
+function syncMeal(){const d=document.getElementById('m-date'),sl=document.getElementById('m-slot');if(d&&d.value)modalCtx.m.date=d.value;if(sl)modalCtx.m.slot=sl.value}
+function drawMeal(){
+ syncMeal();
+ const {m,isNew}=modalCtx;
+ const rows=m.items.map((it,i)=>{const p=PROD[it.pid];return `<div class="irow"><select class="inp" data-mi="${i}" data-f="pid" aria-label="${t('product')}">${productOptions(it.pid)}</select><input class="inp" type="number" min="0" step="any" inputmode="decimal" data-mi="${i}" data-f="g" value="${it.g??''}" placeholder="${m.mode==='puree'?(lang()?'g':'გ'):(p&&unitLbl(p))}" aria-label="${t('amount')}"><button class="xbtn" data-act="mrm" data-i="${i}" aria-label="${t('del')}" ${m.items.length<2?'disabled':''}>×</button></div>`}).join('');
+ modalCtx.keep=null;
+ openModalKeep(`<h2>${isNew?t('addMeal'):t('edit')}</h2><div class="stack">
+  <div class="grid2"><label class="f">${t('date')}<input type="date" id="m-date" value="${m.date}"></label><label class="f">${t('slot')}<select id="m-slot">${SLOTS.map(s=>`<option value="${s}" ${m.slot===s?'selected':''}>${t('slot_'+s)}</option>`).join('')}</select></label></div>
+  <div class="seg" role="group" style="align-self:flex-start"><button data-act="mmode" data-v="weighed" aria-pressed="${m.mode==='weighed'}">${t('weighed')}</button><button data-act="mmode" data-v="puree" aria-pressed="${m.mode==='puree'}">${t('puree')}</button></div>
+  ${m.mode==='puree'?`<div class="muted small">${t('ingredientsWeights')}</div>`:''}
+  <div class="stack" style="gap:8px">${rows}</div>
+  <div class="row"><button class="btn sm ghost" data-act="madd">+ ${t('addIngredient')}</button><span class="muted small">${t('amountHint')}</span></div>
+  ${m.mode==='puree'?`<div class="grid2"><label class="f">${t('batchTotal')}<input class="inp" type="number" min="0" step="any" id="m-batch" value="${m.batch}"></label><label class="f">${t('eatenAmt')}<input class="inp" type="number" min="0" step="any" id="m-eaten" value="${m.eaten}"></label></div>`:''}
+  <div class="preview" id="m-prev"></div><div id="m-err" class="small" style="color:var(--danger)"></div>
+  <div class="row" style="justify-content:flex-end"><button class="btn ghost" data-act="mclose">${t('cancel')}</button><button class="btn" data-act="msave">${t('save')}</button></div></div>`);
+ updMealPrev();
+}
+function openModalKeep(html){const m=document.getElementById('modal');const sc=m.scrollTop;openModal(html);m.scrollTop=sc}
+function updMealPrev(){
+ if(!modalCtx||modalCtx.type!=='meal')return;const m=modalCtx.m;const r=mealTotals(m);const el=document.getElementById('m-prev');if(!el)return;
+ const top=[['protein',1],['fe',9],['ca',8],['zn',14]].map(([k,i])=>`${nname(NUT[i])}: <b>${fmtN(i,r.n[i])} ${nunit(NUT[i])}</b>`).join(' · ');
+ const sc=m.mode==='puree'&&+m.batch>0?`<div class="small muted">${t('scaleBy')}: ${fmt(mealScale(m),2)}×</div>`:'';
+ el.innerHTML=`<div class="small muted">${t('livePreview')}</div><div class="kc" style="font-size:28px">${fmt(r.n[0],0)} <span class="small muted" style="font-family:var(--body)">${nunit(NUT[0])}</span></div><div class="small">${top}</div>${sc}${r.unknown.length?`<div class="small muted">${t('unknownQty')}: ${r.unknown.map(pname).join(', ')} (${t('notCounted')})</div>`:''}`;
+}
+function saveMeal(){
+ const {m,isNew}=modalCtx;const c=child();const err=document.getElementById('m-err');
+ m.date=document.getElementById('m-date').value||ui.date;m.slot=document.getElementById('m-slot').value;
+ const items=m.items.map(i=>({pid:i.pid,g:(i.g===''||i.g==null||isNaN(i.g))?null:+i.g}));
+ if(!items.length){err.textContent=t('validItems');return}
+ if(m.mode==='puree'&&!(+m.batch>0&&m.eaten!==''&&+m.eaten>=0)){err.textContent=t('validPuree');return}
+ const out={id:m.id,date:m.date,slot:m.slot,mode:m.mode,batch:m.mode==='puree'?+m.batch:'',eaten:m.mode==='puree'?+m.eaten:'',items};
+ if(isNew){out.by=me().name;out.upd=me().name;c.meals.push(out)}
+ else{const i=c.meals.findIndex(x=>x.id===m.id);out.by=c.meals[i].by;out.upd=me().name;c.meals[i]=out}
+ ui.date=m.date;persist();closeModal();render();toast(t('saved'));
+}
+
+/* goals + weight + nutrient info */
+function openGoals(){
+ if(!guard())return;const c=child(),tg=targets(c,ui.date);
+ const cv=k=>c.custom[k]!=null&&c.custom[k]!==''?c.custom[k]:'';
+ const row=(n,i)=>`<label class="f"><span>${nname(n)} <span class="muted">(${nunit(n)}) · ${t('target')}: ${tg[i].v==null?'–':fmtN(i,tg[i].custom?autoTarget(c,i):tg[i].v)}</span></span><input class="inp" type="number" min="0" step="any" data-goal="${n[0]}" value="${cv(n[0])}" placeholder="${t('customGoal')}"></label>`;
+ modalCtx={type:'goals'};
+ openModal(`<h2>${t('goals')}</h2><p class="muted small">${t('goalsHelp')}</p><div class="stack">
+  <div class="grid2"><label class="f">${t('milkGoal')}<input class="inp" type="number" min="0" data-goal="milk" value="${cv('milk')}" placeholder="600"></label><label class="f">${t('solidsGoal')}<input class="inp" type="number" min="0" data-goal="solids" value="${cv('solids')}" placeholder="150"></label></div>
+  <div class="grid2">${NUT.map((n,i)=>row(n,i)).join('')}</div>
+  <div class="row" style="justify-content:flex-end"><button class="btn ghost" data-act="goalsreset">${t('resetGoals')}</button><button class="btn" data-act="goalssave">${t('save')}</button></div></div>`);
+}
+function autoTarget(c,i){const k=NUT[i][0];const bak=c.custom[k];delete c.custom[k];const v=targets(c,ui.date)[i].v;if(bak!==undefined)c.custom[k]=bak;return v}
+function openWeight(){
+ if(!guard())return;modalCtx={type:'weight'};const now=new Date();
+ openModal(`<h2>${t('addWeight')}</h2><div class="stack"><div class="grid2"><label class="f">${t('date')}<input type="date" id="w-date" value="${ui.date}"></label><label class="f">${t('time')}<input type="time" id="w-time" value="${pad(now.getHours())}:${pad(now.getMinutes())}"></label></div>
+ <label class="f">${t('kg')}<input class="inp" type="number" step="0.01" min="1" max="30" id="w-kg" value="${weightAt(child(),ui.date)}"></label>
+ <div class="row" style="justify-content:flex-end"><button class="btn ghost" data-act="mclose">${t('cancel')}</button><button class="btn" data-act="wsave">${t('save')}</button></div></div>`);
+}
+function nutrientInfo(i){
+ const c=child(),n=NUT[i],tg=targets(c,ui.date)[i],v=dayTotals(c,ui.date).n[i];
+ const tp=tg.type;
+ const lines=[`<p>${DESC[n[0]][lang()]}</p>`,`<div class="stack" style="gap:6px"><div class="row"><span class="muted">${t('todayIntake')}</span><b class="sp">${fmtN(i,v)} ${nunit(n)}</b></div>`,
+  `<div class="row"><span class="muted">${t('target')}</span><b class="sp">${tg.v==null?t('noTarget'):fmtN(i,tg.v)+' '+nunit(n)}</b></div>`,
+  tg.ul!=null?`<div class="row"><span class="muted">${t('ul')}</span><b class="sp">${fmtN(i,tg.ul)} ${nunit(n)}</b></div>`:'',
+  tg.ul!=null&&v>tg.ul?`<div class="chip r">${t('overUL')}</div>`:'','</div>',
+  `<div class="legend" style="margin-top:14px"><b>${t('legend')}</b><div>${t('type_'+tp)}</div>${tg.ul!=null?`<div>${t('type_UL')}</div>`:''}</div>`];
+ modalCtx={type:'info'};
+ openModal(`<h2>${nname(n)}</h2>${lines.join('')}<div class="row" style="justify-content:flex-end;margin-top:14px"><button class="btn" data-act="mclose">${t('close')}</button></div>`);
+}
+
+/* ===================== products ===================== */
+function viewProducts(){
+ let list=Object.values(PROD);
+ const q=ui.pq.trim().toLowerCase();
+ if(ui.pcat!=='all')list=list.filter(p=>p.cat===ui.pcat);
+ if(q)list=list.filter(p=>p.ka.toLowerCase().includes(q)||p.en.toLowerCase().includes(q));
+ if(ui.psort==='name')list.sort((a,b)=>(lang()?a.en:a.ka).localeCompare(lang()?b.en:b.ka,lang()?'en':'ka'));
+ else{const i=NUT.findIndex(n=>n[0]===ui.psort);list.sort((a,b)=>b.d[i]-a.d[i])}
+ const si=NUT.findIndex(n=>n[0]===ui.psort);
+ return `<div class="pagehead"><div><h2 class="sec">${t('products')}</h2><div class="muted small">${list.length} ${t('productsCount')} · ${t('per100')}</div></div></div>
+ <div class="row" style="margin-bottom:14px"><input class="inp" style="max-width:300px" id="pq" type="search" placeholder="${t('search')}" value="${esc(ui.pq)}" aria-label="${t('search')}">
+ <label class="row small muted" style="gap:6px">${t('sortBy')}<select class="sel" data-chg="psort"><option value="name" ${ui.psort==='name'?'selected':''}>${t('sortName')}</option>${NUT.map(n=>`<option value="${n[0]}" ${ui.psort===n[0]?'selected':''}>${nname(n)}</option>`).join('')}</select></label></div>
+ <div class="row" style="margin-bottom:16px"><button class="chipbtn" data-act="pcat" data-v="all" aria-pressed="${ui.pcat==='all'}">${t('all')}</button>${CATS.map(cat=>`<button class="chipbtn" data-act="pcat" data-v="${cat}" aria-pressed="${ui.pcat===cat}">${t('cat_'+cat)}</button>`).join('')}</div>
+ ${list.length?`<div class="pgrid">${list.map(p=>`<button class="pcard" data-act="pdetail" data-id="${p.id}">${pimgHtml(p)}<div class="pbody"><b>${esc(pname(p.id))}</b><span class="muted small">${t('cat_'+p.cat)}</span>${si>0?`<span class="chip g">${nname(NUT[si])}: ${fmtN(si,p.d[si])} ${nunit(NUT[si])}</span>`:`<span class="chip g">${fmt(p.d[0],0)} ${nunit(NUT[0])}</span>`}</div></button>`).join('')}</div>`:`<div class="empty">${t('noTastes')}</div>`}
+ <p class="muted small" style="margin-top:14px">${t('approx')}</p>`;
+}
+function productDetail(id){
+ const p=PROD[id];modalCtx={type:'product'};
+ const grp=g=>`<tr><th colspan="2" class="small muted" style="padding-top:12px">${t('grp_'+g)}</th></tr>`+NUT.map((n,i)=>[n,i]).filter(x=>x[0][1]===g).map(([n,i])=>`<tr><td>${nname(n)}</td><td>${fmtN(i,p.d[i])} ${nunit(n)}</td></tr>`).join('');
+ openModal(`<div class="row"><div style="width:72px;height:72px;flex:none;border-radius:18px;overflow:hidden;display:grid;place-items:center;font-size:38px;background:var(${p.bg})" aria-hidden="true">${p.photo?`<img src="${p.photo}" alt="" style="width:100%;height:100%;object-fit:cover">`:p.emoji}</div><div><h2 style="margin:0">${esc(pname(id))}</h2><span class="chip">${t('cat_'+p.cat)}</span></div></div>
+  ${prodMeta(p)}
+  <div class="small muted">${t('per100')}</div><div class="scroll"><table class="tbl">${grp('macro')}${grp('mineral')}${grp('vitamin')}</table></div>
+  <div class="row" style="justify-content:flex-end;margin-top:14px">${isAdmin()?`<button class="btn sm ghost" data-act="pdetailedit" data-id="${p.id}">${t('edit')}</button>`:''}<button class="btn ghost" data-act="mclose">${t('close')}</button></div>`);
+}
+
+/* ===================== first tastes ===================== */
+const TEX=['puree','mashed','soft','liquid'],REA=['liked','curious','neutral','refused'],AL=['none','yes','unk'],SYM=['rash','hives','redness','swelling','vomit','diarrhea','cough','wheeze','runny','other'];
+function viewTastes(){
+ const c=child();let list=[...c.tastes].sort((a,b)=>b.date.localeCompare(a.date));
+ const nAll=c.tastes.length,nAl=c.tastes.filter(x=>x.allergy==='yes').length;
+ if(ui.tasteFilter==='allergic')list=list.filter(x=>x.allergy==='yes');
+ if(ui.tasteFilter==='ok')list=list.filter(x=>x.allergy!=='yes');
+ return `<div class="pagehead"><div><h2 class="sec">${t('tastes')}</h2><div class="row small"><span class="chip g">${nAll} ${t('introducedCount')}</span><span class="chip ${nAl?'r':''}">${nAl} ${t('reactionsCount')}</span></div></div><button class="btn" data-act="addtaste" ${canEdit()?'':'disabled'}>+ ${t('addTaste')}</button></div>
+ <div class="ro" style="background:var(--danger-soft)">${t('emergency')}</div>
+ <div class="row" style="margin-bottom:14px">${['all','allergic','ok'].map(f=>`<button class="chipbtn" data-act="tfilter" data-v="${f}" aria-pressed="${ui.tasteFilter===f}">${t('tasteFilter_'+f)}</button>`).join('')}</div>
+ ${list.length?`<div class="stack">${list.map(x=>{const p=PROD[x.pid];return `<div class="card" style="padding:14px 16px"><div class="row"><span style="font-size:30px">${p?p.emoji:''}</span><div><b style="font-family:var(--display);font-size:17px">${esc(pname(x.pid))}</b><div class="muted small">${dateLabel(x.date,{day:'numeric',month:'long',year:'numeric'})}</div></div>
+  <span class="sp row"><span class="chip b">${t('tex_'+x.texture)}</span><span class="chip l">${t('rea_'+x.reaction)}</span><span class="chip ${x.allergy==='yes'?'r':x.allergy==='none'?'g':''}">${t('al_'+(x.allergy==='yes'?'yes':x.allergy==='none'?'none':'unk'))}</span></span></div>
+  ${x.symptoms.length?`<div class="row" style="margin-top:8px">${x.symptoms.map(s=>`<span class="chip a">${t('sy_'+s)}</span>`).join('')}</div>`:''}
+  ${x.notes?`<div class="small" style="margin-top:8px">${esc(x.notes)}</div>`:''}
+  <div class="row" style="margin-top:8px"><span class="audit">${t('createdBy')}: ${esc(x.by||'–')}${x.upd&&x.upd!==x.by?` · ${t('updatedBy')}: ${esc(x.upd)}`:''}</span>${canEdit()?`<span class="sp row"><button class="btn sm ghost" data-act="edittaste" data-id="${x.id}">${t('edit')}</button><button class="btn sm danger" data-act="deltaste" data-id="${x.id}">${t('del')}</button></span>`:''}</div></div>`}).join('')}</div>`:`<div class="empty">${t('noTastes')}</div>`}`;
+}
+function openTaste(id){
+ if(!guard())return;const c=child();const ex=id?c.tastes.find(x=>x.id===id):null;
+ const x=ex?JSON.parse(JSON.stringify(ex)):{id:uid(),pid:'apple',date:ymd(new Date()),texture:'puree',reaction:'liked',allergy:'none',symptoms:[],notes:''};
+ modalCtx={type:'taste',x,isNew:!ex};
+ const sel=(id,arr,pre,val)=>`<select id="${id}">${arr.map(v=>`<option value="${v}" ${v===val?'selected':''}>${t(pre+v)}</option>`).join('')}</select>`;
+ openModal(`<h2>${ex?t('edit'):t('addTaste')}</h2><div class="stack">
+  <div class="grid2"><label class="f">${t('product')}<select id="t-pid" class="inp">${productOptions(x.pid)}</select></label><label class="f">${t('date')}<input type="date" id="t-date" value="${x.date}"></label></div>
+  <div class="grid2"><label class="f">${t('texture')}${sel('t-tex',TEX,'tex_',x.texture)}</label><label class="f">${t('reaction')}${sel('t-rea',REA,'rea_',x.reaction)}</label></div>
+  <label class="f">${t('allergy')}<select id="t-al">${AL.map(v=>`<option value="${v}" ${v===x.allergy?'selected':''}>${t('al_'+(v==='yes'?'yes':v==='none'?'none':'unk'))}</option>`).join('')}</select></label>
+  <div><div class="small muted" style="font-weight:700;margin-bottom:6px">${t('symptoms')}</div><div class="row">${SYM.map(s=>`<button class="chipbtn" type="button" data-act="tsym" data-v="${s}" aria-pressed="${x.symptoms.includes(s)}">${t('sy_'+s)}</button>`).join('')}</div></div>
+  <label class="f">${t('notes')}<textarea id="t-notes" rows="3">${esc(x.notes)}</textarea></label>
+  <div class="row" style="justify-content:flex-end"><button class="btn ghost" data-act="mclose">${t('cancel')}</button><button class="btn" data-act="tsave">${t('save')}</button></div></div>`);
+}
+
+/* ===================== family ===================== */
+function viewFamily(){
+ const m=me(),c=child();
+ const roleChip=r=>`<span class="chip ${r==='primary'?'g':r==='parent'?'b':'l'}">${t('role'+r)}</span>`;
+ const canRemove=x=>{if(x.role==='primary')return false;if(m.role==='primary')return true;if(m.role==='parent')return x.role!=='primary';return false};
+ return `<div class="pagehead"><div><h2 class="sec">${t('settings')}</h2></div></div>
+ <div class="card"><div class="row"><h3>${t('children')}</h3><button class="btn sm sp" data-act="addchild" ${canEdit()?'':'disabled'}>+ ${t('addChild')}</button></div>
+ <div class="stack" style="margin-top:10px">${S.children.map(x=>{const mo=ageMonths(x.dob,ymd(new Date()));return `<div class="row"><div><b>${esc(x.name)}</b> ${x.id===c.id?`<span class="chip g">${t('active')}</span>`:''}<div class="muted small">${mo} ${t('ageMonths')} · ${t('stage')} ${mo<=8?'6–8':'9–12'} · ${fmt(weightAt(x,ymd(new Date())),2)} ${t('kg')}</div></div>
+  <span class="sp row">${x.id!==c.id?`<button class="btn sm ghost" data-act="schild" data-id="${x.id}">${t('switchTo')}</button>`:''}${canEdit()?`<button class="btn sm ghost" data-act="editchild" data-id="${x.id}">${t('edit')}</button>${S.children.length>1?`<button class="btn sm danger" data-act="delchild" data-id="${x.id}">${t('del')}</button>`:''}`:''}</span></div>`}).join('')}</div></div>
+ <div class="card"><h3>${t('members')}</h3><div class="stack" style="margin-top:10px">${S.members.map(x=>`<div class="row"><div><b>${esc(x.name)}</b> ${x.id===m.id?`<span class="chip">${t('you')}</span>`:''}<div>${roleChip(x.role)}</div></div><span class="sp">${canRemove(x)?`<button class="btn sm danger" data-act="rmmember" data-id="${x.id}">${t('remove')}</button>`:(x.id===m.id&&x.role==='caregiver'?`<button class="btn sm danger" data-act="rmmember" data-id="${x.id}">${t('leave')}</button>`:'')}</span></div>`).join('')}</div></div>
+ <div class="card"><h3>${t('invites')}</h3>
+  ${canEdit()?`<div class="grid2" style="margin-top:10px"><label class="f">${t('email')}<input class="inp" type="email" id="inv-email" placeholder="name@example.com"></label><label class="f">${t('mgr')}<select id="inv-role"><option value="parent">${t('inviteParent')} · ${t('fullEdit')}</option><option value="caregiver">${t('inviteCaregiver')} · ${t('viewOnly')}</option></select></label></div><div style="margin-top:10px"><button class="btn" data-act="mkinvite">${t('create')}</button></div>`:`<div class="muted small" style="margin-top:6px">${t('noPerm')}</div>`}
+  <div class="stack" style="margin-top:14px">${S.invites.map(i=>`<div class="meal"><div class="row"><b>${esc(i.email)}</b><span class="chip ${i.role==='parent'?'b':'l'}">${t('role'+i.role)}</span><span class="chip y">${t('pending')}</span></div><div class="muted small">${t('expires')}: ${dateLabel(i.exp,{day:'numeric',month:'long',year:'numeric'})}</div><code class="small" style="word-break:break-all">${esc(inviteLink(i))}</code>${canEdit()?`<div class="row" style="margin-top:6px"><button class="btn sm ghost" data-act="cpinvite" data-id="${i.id}">${t('copyLink')}</button><button class="btn sm danger" data-act="rvinvite" data-id="${i.id}">${t('revoke')}</button></div>`:''}</div>`).join('')}</div></div>`;
+}
+const inviteLink=i=>i.token;
+function openChild(id){
+ if(!guard())return;const ex=id?S.children.find(x=>x.id===id):null;modalCtx={type:'child',id};
+ openModal(`<h2>${ex?t('edit'):t('addChild')}</h2><div class="stack"><label class="f">${t('name')}<input class="inp" id="ch-name" value="${esc(ex?ex.name:'')}"></label>
+ <div class="grid2"><label class="f">${t('dob')}<input type="date" id="ch-dob" value="${ex?ex.dob:''}" max="${ymd(new Date())}"></label><label class="f">${t('sex')}<select id="ch-sex"><option value="">–</option><option value="female" ${ex&&ex.sex==='female'?'selected':''}>${t('female')}</option><option value="male" ${ex&&ex.sex==='male'?'selected':''}>${t('male')}</option></select></label></div>
+ ${ex?'':`<label class="f">${t('curWeight')}<input class="inp" type="number" step="0.01" id="ch-kg" value="8"></label>`}
+ <div id="m-err" class="small" style="color:var(--danger)"></div>
+ <div class="row" style="justify-content:flex-end"><button class="btn ghost" data-act="mclose">${t('cancel')}</button><button class="btn" data-act="chsave">${t('save')}</button></div></div>`);
+}
+function openRegister(){
+ modalCtx={type:'reg',step:1,data:{rel:'mother'}};drawReg();
+}
+function drawReg(){
+ const {step,data}=modalCtx;
+ const body=step===1?`<label class="f">${t('name')}<input class="inp" id="r-name" value="${esc(data.pname||'')}"></label>
+  <label class="f">${t('email')}<input class="inp" type="email" id="r-email" value="${esc(data.email||'')}"></label>
+  <label class="f">${t('relation')}<select id="r-rel">${['mother','father','guardian','other'].map(v=>`<option value="${v}" ${data.rel===v?'selected':''}>${t('rel_'+v)}</option>`).join('')}</select></label>`
+ :`<label class="f">${t('name')}<input class="inp" id="r-cname" value="${esc(data.cname||'')}"></label>
+  <div class="grid2"><label class="f">${t('dob')}<input type="date" id="r-dob" value="${data.dob||''}" max="${ymd(new Date())}"></label><label class="f">${t('curWeight')}<input class="inp" type="number" step="0.01" id="r-kg" value="${data.kg||8}"></label></div>
+  <label class="f">${t('sex')}<select id="r-sex"><option value="">–</option><option value="female">${t('female')}</option><option value="male">${t('male')}</option></select></label>
+  <div class="preview small" id="r-prev"></div>`;
+ openModal(`<h2>${step}/2 · ${step===1?t('reg1'):t('reg2')}</h2><div class="stack">${body}<div class="muted small">${t('regNote')}</div><div id="m-err" class="small" style="color:var(--danger)"></div>
+ <div class="row" style="justify-content:flex-end"><button class="btn ghost" data-act="mclose">${t('cancel')}</button>${step===2?`<button class="btn ghost" data-act="regback">${t('back')}</button>`:''}<button class="btn" data-act="regnext">${step===1?t('next'):t('finish')}</button></div></div>`);
+ if(step===2)updRegPrev();
+}
+function updRegPrev(){
+ const dob=document.getElementById('r-dob').value,kg=+document.getElementById('r-kg').value,el=document.getElementById('r-prev');
+ if(!dob||!kg){el.textContent='';return}
+ const mo=ageMonths(dob,ymd(new Date()));el.innerHTML=`${mo} ${t('ageMonths')} · ${t('stage')} ${mo<=8?'6–8':'9–12'}<br>${t('startingKcal')}: <b>${fmt(eer(mo,kg),0)} ${nunit(NUT[0])}</b>`;
+}
+
+/* ===================== events ===================== */
+document.addEventListener('click',e=>{
+ const b=e.target.closest('[data-act]');if(!b){if(e.target.id==='modal')closeModal();return}
+ const a=b.dataset.act,v=b.dataset.v,id=b.dataset.id,c=child();
+ switch(a){
+  case 'lang':S.prefs.lang=lang()?'ka':'en';persist();render();break;
+  case 'theme':S.prefs.theme={system:'light',light:'dark',dark:'system'}[S.prefs.theme]||'system';persist();render();break;
+  case 'tab':ui.tab=v;render();window.scrollTo(0,0);break;
+  case 'day':ui.date=v;render();break;
+  case 'wk':ui.date=addDays(ui.date,+v);render();break;
+  case 'view':ui.view=v;render();break;
+  case 'addmeal':openMeal(null,b.dataset.slot);break;
+  case 'editmeal':openMeal(id);break;
+  case 'delmeal':if(!guard())break;if(b.dataset.sure){c.meals=c.meals.filter(m=>m.id!==id);persist();render();toast(t('deleted'))}else{b.dataset.sure=1;b.textContent=t('yes');setTimeout(()=>{if(b.isConnected){delete b.dataset.sure;b.textContent=t('del')}},3000)}break;
+  case 'mmode':modalCtx.m.mode=v;drawMeal();break;
+  case 'madd':modalCtx.m.items.push({pid:modalCtx.m.slot==='milk'?'formula':'apple',g:''});drawMeal();break;
+  case 'mrm':modalCtx.m.items.splice(+b.dataset.i,1);drawMeal();break;
+  case 'mclose':closeModal();break;
+  case 'msave':saveMeal();break;
+  case 'ninfo':nutrientInfo(+b.dataset.i);break;
+  case 'goals':openGoals();break;
+  case 'goalssave':{if(!guard())break;document.querySelectorAll('[data-goal]').forEach(i=>{const k=i.dataset.goal;if(i.value==='')delete c.custom[k];else c.custom[k]=+i.value});persist();closeModal();render();toast(t('saved'));break}
+  case 'goalsreset':c.custom={};persist();closeModal();render();toast(t('saved'));break;
+  case 'addweight':openWeight();break;
+  case 'wsave':{const kg=+document.getElementById('w-kg').value;if(!(kg>0))break;c.weights.push({id:uid(),date:document.getElementById('w-date').value||ui.date,time:document.getElementById('w-time').value||'',kg,by:me().name});persist();closeModal();render();toast(t('saved'));break}
+  case 'delweight':if(!guard())break;c.weights=c.weights.filter(w=>w.id!==id);persist();render();break;
+  case 'pcat':ui.pcat=v;render();break;
+  case 'pdetail':productDetail(id);break;
+  case 'tfilter':ui.tasteFilter=v;render();break;
+  case 'addtaste':openTaste();break;
+  case 'edittaste':openTaste(id);break;
+  case 'deltaste':if(!guard())break;c.tastes=c.tastes.filter(x=>x.id!==id);persist();render();toast(t('deleted'));break;
+  case 'tsym':{const s=modalCtx.x.symptoms,i=s.indexOf(v);if(i>=0)s.splice(i,1);else s.push(v);b.setAttribute('aria-pressed',i<0);break}
+  case 'tsave':{const x=modalCtx.x;x.pid=document.getElementById('t-pid').value;x.date=document.getElementById('t-date').value;x.texture=document.getElementById('t-tex').value;x.reaction=document.getElementById('t-rea').value;x.allergy=document.getElementById('t-al').value;x.notes=document.getElementById('t-notes').value.trim();
+   if(modalCtx.isNew){x.by=me().name;x.upd=me().name;c.tastes.push(x)}else{const i=c.tastes.findIndex(y=>y.id===x.id);x.by=c.tastes[i].by;x.upd=me().name;c.tastes[i]=x}
+   persist();closeModal();render();toast(t('saved'));break}
+  case 'addchild':openChild();break;
+  case 'editchild':openChild(id);break;
+  case 'schild':S.prefs.child=id;persist();render();break;
+  case 'delchild':if(!guard())break;if(b.dataset.sure){S.children=S.children.filter(x=>x.id!==id);if(S.prefs.child===id)S.prefs.child=S.children[0].id;persist();render();toast(t('deleted'))}else{b.dataset.sure=1;b.textContent=t('yes')}break;
+  case 'chsave':{const name=document.getElementById('ch-name').value.trim(),dob=document.getElementById('ch-dob').value;if(!name||!dob){document.getElementById('m-err').textContent=t('required');break}
+   const sex=document.getElementById('ch-sex').value;
+   if(modalCtx.id){const x=S.children.find(y=>y.id===modalCtx.id);x.name=name;x.dob=dob;x.sex=sex}
+   else{const kg=+document.getElementById('ch-kg').value||8;const n={id:uid(),name,dob,sex,custom:{},weights:[{id:uid(),date:ymd(new Date()),time:'',kg,by:me().name}],meals:[],tastes:[]};S.children.push(n);S.prefs.child=n.id}
+   persist();closeModal();render();toast(t('saved'));break}
+  case 'mkinvite':{if(!guard())break;const em=document.getElementById('inv-email').value.trim();if(!/^\S+@\S+\.\S+$/.test(em)){document.getElementById('inv-email').focus();break}
+   const exp=new Date();exp.setDate(exp.getDate()+7);S.invites.push({id:uid(),email:em,role:document.getElementById('inv-role').value,token:tok(),exp:ymd(exp)});persist();render();break}
+  case 'cpinvite':{const i=S.invites.find(x=>x.id===id);const txt=inviteLink(i);(navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(()=>toast(t('copied')),()=>{prompt_fallback(txt)});break}
+  case 'rvinvite':if(!guard())break;S.invites=S.invites.filter(x=>x.id!==id);persist();render();break;
+ }
+});
+function prompt_fallback(txt){const inp=document.querySelector('code');if(inp){const r=document.createRange();r.selectNodeContents(inp);const s=getSelection();s.removeAllRanges();s.addRange(r)}}
+function collectReg(){const d=modalCtx.data;const g=i=>{const el=document.getElementById(i);return el?el.value:undefined};
+ if(modalCtx.step===1){d.pname=g('r-name').trim();d.email=g('r-email').trim();d.rel=g('r-rel')}else{d.cname=g('r-cname').trim();d.dob=g('r-dob');d.kg=g('r-kg');d.sex=g('r-sex')}}
+document.addEventListener('change',e=>{
+ const el=e.target;
+ if(el.dataset.chg==='child'){S.prefs.child=el.value;persist();render()}
+ else if(el.dataset.chg==='me'){S.prefs.me=el.value;persist();render()}
+ else if(el.dataset.chg==='psort'){ui.psort=el.value;render()}
+ else if(el.dataset.mi!==undefined&&modalCtx&&modalCtx.type==='meal'){const it=modalCtx.m.items[+el.dataset.mi];if(el.dataset.f==='pid'){it.pid=el.value;updMealPrev()}}
+ else if(modalCtx&&modalCtx.type==='meal'&&el.id==='m-slot'){modalCtx.m.slot=el.value}
+ else if(modalCtx&&modalCtx.type==='reg'&&(el.id==='r-dob'||el.id==='r-kg'))updRegPrev();
+});
+document.addEventListener('input',e=>{
+ const el=e.target;
+ if(el.id==='pq'){ui.pq=el.value;const pos=el.selectionStart;render();const n=document.getElementById('pq');n.focus();n.setSelectionRange(pos,pos);return}
+ if(modalCtx&&modalCtx.type==='meal'){
+  if(el.dataset.mi!==undefined&&el.dataset.f==='g'){modalCtx.m.items[+el.dataset.mi].g=el.value===''?'':+el.value;updMealPrev()}
+  else if(el.id==='m-batch'){modalCtx.m.batch=el.value;updMealPrev()}
+  else if(el.id==='m-eaten'){modalCtx.m.eaten=el.value;updMealPrev()}
+ }
+ if(modalCtx&&modalCtx.type==='reg'&&(el.id==='r-dob'||el.id==='r-kg'))updRegPrev();
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.getElementById('modal').classList.contains('open'))closeModal()});
+window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(validTab(h)&&h!==ui.tab){ui.tab=h;render()}});
+{const h=location.hash.slice(1);if(validTab(h))ui.tab=h}
+/*__FEATURES__*/
+boot();
+if(ui.tab==='admin'&&!isAdmin())ui.tab='tracker';
+render();
+</script>
