@@ -18,6 +18,16 @@ const PSRC={
  cod:{s:'v',id:171956,t:'USDA: Fish, cod, Atlantic, cooked, dry heat',n:['კალორიები, მაკრონუტრიენტები, Ca, Na, D, B12 და ფოლატი დაემთხვა.','Calories, macros, Ca, Na, D, B12 and folate matched.']},
  sweetpotato:{s:'v',t:'USDA SR Legacy 11507: Sweet potato, raw, unprepared',n:['ძველი მნიშვნელობები არ ემთხვეოდა და მთლიანად შეიცვალა USDA-ს მონაცემით. წყლის შემცველობა (77.3) USDA-დან არ მინახავს.','The old values did not match and were replaced with the USDA record. Water content (77.3) was not seen in my sources.']},
  pumpkin:{s:'v',id:168448,t:'USDA SR Legacy: Pumpkin, raw',n:['E ვიტამინი გასწორდა (1.06 მგ); დანარჩენი დაემთხვა.','Vitamin E corrected (1.06 mg); the rest matched.']},
+ peas:{s:'v',id:170419,t:'USDA SR Legacy: Peas, green, raw',n:['კალორიები, მაკრონუტრიენტები, ბოჭკო, შაქარი, რკინა და C ვიტამინი დაემთხვა.','Calories, macros, fibre, sugars, iron and vitamin C matched.']},
+ squash:{s:'v',id:169295,t:'USDA SR Legacy: Squash, winter, butternut, raw',n:['მაკრონუტრიენტები, მინერალები, A და C ვიტამინი დაემთხვა.','Macros, minerals, vitamins A and C matched.']},
+ beetroot:{s:'v',t:'USDA SR Legacy: Beets, raw',n:['მაკრონუტრიენტები, მინერალები და B ვიტამინები დაემთხვა. USDA-ს ახალ ჩანაწერში ფოლატი 103, რკინა 0.4, ამიტომ მცირე სხვაობა შესაძლებელია.','Macros, minerals and B vitamins matched. A newer USDA record gives folate 103 and iron 0.4, so small differences are possible.']},
+ zucchini:{s:'v',t:'USDA SR Legacy: Squash, summer, zucchini, includes skin, raw',n:['მინერალები და C ვიტამინი დაემთხვა. USDA-ს ახალი ჩანაწერი ოდნავ ნაკლებ კალორიას (16) და ცხიმს (0.18) აჩვენებს.','Minerals and vitamin C matched. A newer USDA record gives slightly lower calories (16) and fat (0.18).']},
+ cauliflower:{s:'v',t:'USDA SR Legacy: Cauliflower, raw',n:['კალორიები, მაკრონუტრიენტები, Ca, C, K ვიტამინი, ფოლატი და კალიუმი დაემთხვა.','Calories, macros, Ca, vitamin C, vitamin K, folate and potassium matched.']},
+ greenbeans:{s:'v',t:'USDA SR Legacy: Beans, snap, green, raw',n:['მაკრონუტრიენტები და მინერალები დაემთხვა. C ვიტამინი USDA-ს სხვადასხვა ვერსიაში 12–16 მგ-ია.','Macros and minerals matched. Vitamin C is 12–16 mg across USDA versions.']},
+ pear:{s:'v',t:'USDA SR Legacy: Pears, raw',n:['კალორიები, მაკრონუტრიენტები, ბოჭკო და შაქარი დაემთხვა.','Calories, macros, fibre and sugars matched.']},
+ peach:{s:'v',t:'USDA SR Legacy: Peaches, yellow, raw',n:['მაკრონუტრიენტები, მინერალები, A, C, E, K ვიტამინი და B ვიტამინები დაემთხვა.','Macros, minerals, vitamins A, C, E, K and B vitamins matched.']},
+ blueberry:{s:'v',id:171711,t:'USDA SR Legacy: Blueberries, raw',n:['კალორიები, მაკრონუტრიენტები, მინერალები, C, E, K ვიტამინი და ფოლატი დაემთხვა.','Calories, macros, minerals, vitamins C, E, K and folate matched.']},
+ strawberry:{s:'v',t:'USDA SR Legacy: Strawberries, raw',n:['კალორიები, მაკრონუტრიენტები, C, E, K ვიტამინი, ფოლატი და კალიუმი დაემთხვა.','Calories, macros, vitamins C, E, K, folate and potassium matched.']},
  beef:{s:'e',t:'',n:['"ძროხის ხორცი" ერთი კონკრეტული USDA ჩანაწერი არ არის. რკინა და თუთია ტიპური ფარგლებშია, მაგრამ ზუსტად არ გადამოწმებულა.','"Beef" is not one specific USDA item. Iron and zinc are within the usual range but were not checked exactly.']}
 };
 const SRCTXT={
