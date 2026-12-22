@@ -112,3 +112,32 @@ document.addEventListener('change',e=>{const el=e.target;if(!el.dataset||!el.dat
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act=clrslot]');if(!b)return;if(!guard())return;
  if(!b.dataset.sure){b.dataset.sure=1;b.textContent='✓?';b.title=t('slotClearConfirm');setTimeout(()=>{if(b.isConnected){delete b.dataset.sure;b.textContent='🗑'}},3000);return}
  const c=child(),sl=b.dataset.slot;c.meals=c.meals.filter(m=>!(m.date===ui.date&&m.slot===sl));persist();render();toast(t('deleted'))});
+
+/* ---- child's reaction to recipes (per child, same scale as first tastes) ---- */
+Object.assign(T,{
+ pickProduct:['აირჩიე პროდუქტი სიიდან','Pick a product from the list'],
+ rcpRea:['მოეწონა ბავშვს?','Did your child like it?'],
+ rcpReaNote:['შენიშვნა (არასავალდებულო)','Note (optional)'],
+ rcpReaHelp:['რეაქცია ინახება მხოლოდ ამ ბავშვისთვის.','The reaction is saved for this child only.']
+});
+const RR_I={liked:'😍',curious:'🤔',neutral:'😐',refused:'🙅'},RR_C={liked:'--green-soft',curious:'--butter-soft',neutral:'--blue-soft',refused:'--apricot-soft'};
+function rrGet(id){const c=child();return c&&c.rrea&&c.rrea[id]||null}
+function rrSet(id,v){const c=child();c.rrea=c.rrea||{};if(v)c.rrea[id]=v;else delete c.rrea[id];persist()}
+(function(){const st=document.createElement('style');st.textContent=`.pcard{position:relative}.rrb{position:absolute;top:8px;right:8px;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-size:20px;background:var(--rc);box-shadow:0 2px 6px rgba(0,0,0,.12)}
+.rrbox{background:var(--surface2);border-radius:18px;padding:12px;margin:14px 0}.rrbox h3{font-size:17px;margin:0 0 8px}
+.rrbtns{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.rrbtn{border:2px solid transparent;background:var(--rc);border-radius:16px;padding:8px 2px;display:grid;gap:2px;justify-items:center;font:inherit;font-size:12px;font-weight:700;cursor:pointer;color:inherit}
+.rrbtn span:first-child{font-size:26px}.rrbtn[aria-pressed=true]{border-color:var(--green);box-shadow:0 0 0 2px var(--green) inset}`;document.head.appendChild(st)})();
+(function(){
+ const _vr=window.viewRecipes;window.viewRecipes=function(){let h=_vr();const c=child();if(!c||!c.rrea)return h;
+  for(const id of Object.keys(c.rrea)){const r=c.rrea[id];if(!r||!RR_I[r.reaction])continue;const k=`<button class="pcard" data-act="rdetail" data-id="${id}">`;h=h.replace(k,k+`<span class="rrb" style="--rc:var(${RR_C[r.reaction]})" title="${esc(t('rea_'+r.reaction))}">${RR_I[r.reaction]}</span>`)}
+  return h};
+ const _rd=window.recipeDetail;window.recipeDetail=function(id){_rd.apply(this,arguments);const c=child();if(!c)return;const sc=document.querySelector('#modal .scroll');if(!sc)return;const anchor=sc.closest('details')||sc;
+  const cur=rrGet(id),ed=canEdit();
+  anchor.insertAdjacentHTML('beforebegin',`<div class="rrbox" data-rr="${id}"><h3>${t('rcpRea')}</h3><div class="rrbtns">${['liked','curious','neutral','refused'].map(k=>`<button type="button" class="rrbtn" data-act="rrset" data-id="${id}" data-v="${k}" style="--rc:var(${RR_C[k]})" aria-pressed="${cur&&cur.reaction===k}" ${ed?'':'disabled'}><span>${RR_I[k]}</span><span>${t('rea_'+k)}</span></button>`).join('')}</div>
+   <label class="f" style="margin-top:8px">${t('rcpReaNote')}<input class="inp" id="rr-note" value="${esc(cur&&cur.notes||'')}" ${ed?'':'disabled'}></label><div class="muted small" style="margin-top:6px">${t('rcpReaHelp')}</div></div>`)};
+ document.addEventListener('click',e=>{const b=e.target.closest('[data-act=rrset]');if(!b)return;if(!guard())return;const id=b.dataset.id,k=b.dataset.v,cur=rrGet(id);
+  const note=(document.getElementById('rr-note')||{}).value||'';
+  if(cur&&cur.reaction===k)rrSet(id,null);else rrSet(id,{reaction:k,date:ymd(new Date()),notes:note.trim(),by:me().name});
+  document.querySelectorAll('.rrbtn').forEach(x=>x.setAttribute('aria-pressed',String(!!rrGet(id)&&rrGet(id).reaction===x.dataset.v)));toast(t('saved'));if(ui.tab==='recipes'){const y=window.scrollY;const m=document.getElementById('modal');const keep=m&&m.innerHTML;render();window.scrollTo(0,y)}});
+ document.addEventListener('change',e=>{if(e.target.id!=='rr-note')return;if(!guard())return;const box=e.target.closest('[data-rr]');if(!box)return;const id=box.dataset.rr,cur=rrGet(id);if(cur){cur.notes=e.target.value.trim();rrSet(id,cur)}});
+})();

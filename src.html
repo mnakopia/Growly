@@ -258,6 +258,7 @@ nav.tabs button:not([aria-current="page"]):hover{background:var(--green-soft);co
 .tcard{border-left:6px solid var(--sage)}.tcard.r-liked{border-left-color:var(--sage)}.tcard.r-curious{border-left-color:var(--butter)}.tcard.r-neutral{border-left-color:var(--blue)}.tcard.r-refused{border-left-color:var(--coral)}
 .timg{width:56px;height:56px;border-radius:18px;display:grid;place-items:center;background:var(--green-soft);overflow:hidden;font-size:30px;flex:none}
 .rbadge{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-size:26px;background:var(--rc);flex:none}
+.pick .pickcur:empty{display:none}
 .pick .pickcur{display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:14px;background:var(--green-soft);margin:6px 0;min-height:24px}
 .picklist{max-height:210px;overflow:auto;border:1px solid var(--line);border-radius:14px;margin-top:6px;background:var(--surface)}
 .pickitem{display:flex;align-items:center;gap:8px;width:100%;text-align:left;background:none;border:0;padding:9px 12px;font-weight:700;color:var(--fg);border-bottom:1px solid var(--line)}
@@ -876,7 +877,7 @@ document.addEventListener('click',e=>{
   case 'edittaste':openTaste(id);break;
   case 'deltaste':if(!guard())break;c.tastes=c.tastes.filter(x=>x.id!==id);persist();render();toast(t('deleted'));break;
   case 'tsym':{const s=modalCtx.x.symptoms,i=s.indexOf(v);if(i>=0)s.splice(i,1);else s.push(v);b.setAttribute('aria-pressed',i<0);break}
-  case 'tsave':{const x=modalCtx.x;x.pid=document.getElementById('t-pid').value;x.date=document.getElementById('t-date').value;x.texture=document.getElementById('t-tex').value;x.reaction=document.getElementById('t-rea').value;x.allergy=document.getElementById('t-al').value;x.notes=document.getElementById('t-notes').value.trim();
+  case 'tsave':{const x=modalCtx.x;x.pid=document.getElementById('t-pid').value;if(!x.pid){toast(t('pickProduct'));break}x.date=document.getElementById('t-date').value;x.texture=document.getElementById('t-tex').value;x.reaction=document.getElementById('t-rea').value;x.allergy=document.getElementById('t-al').value;x.notes=document.getElementById('t-notes').value.trim();
    if(modalCtx.isNew){x.by=me().name;x.upd=me().name;c.tastes.push(x)}else{const i=c.tastes.findIndex(y=>y.id===x.id);x.by=c.tastes[i].by;x.upd=me().name;c.tastes[i]=x}
    persist();closeModal();render();toast(t('saved'));break}
   case 'addchild':openChild();break;

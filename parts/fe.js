@@ -78,7 +78,7 @@ window.viewTastes=function(){
 };
 /* searchable picker */
 const _ot=window.openTaste;
-window.openTaste=function(){_ot.apply(this,arguments);const sel=document.getElementById('t-pid');if(!sel||sel.tagName!=='SELECT')return;const cur=sel.value,lab=sel.closest('label');
+window.openTaste=function(){_ot.apply(this,arguments);const sel=document.getElementById('t-pid');if(!sel||sel.tagName!=='SELECT')return;const isNew=!!(modalCtx&&modalCtx.isNew);if(isNew&&modalCtx.x)modalCtx.x.pid='';const cur=isNew?'':sel.value,lab=sel.closest('label');
  const box=document.createElement('div');box.className='f pick';box.innerHTML=`${t('product')}<input type="hidden" id="t-pid" value="${cur}"><div class="pickcur" id="t-cur"></div><input class="inp" id="t-q" type="search" autocomplete="off" placeholder="${L('ჩაწერე და მოძებნე...','Type to search...')}"><div class="picklist" id="t-list" role="listbox"></div>`;lab.replaceWith(box);
  const norm=s=>(s||'').toLowerCase();
  const curShow=()=>{const p=PROD[document.getElementById('t-pid').value];document.getElementById('t-cur').innerHTML=p?`${iconInner(p,22)} <b>${esc(pname(p.id))}</b>`:''};
