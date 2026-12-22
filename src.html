@@ -383,6 +383,14 @@ const DESC={
  b12:['ნერვები და სისხლის უჯრედები; გვხვდება ცხოველურ საკვებში.','Nerves and blood cells; found in animal foods.'],folate:['უჯრედების ზრდა და სისხლწარმოქმნა.','Cell growth and blood formation.'],
 };
 const SLOTS=['breakfast','snackam','lunch','snackpm','dinner','milk'];
+const SLOTS0=SLOTS.slice();
+const SLOT_ICO={breakfast:'🥞',snackam:'🍎',lunch:'🍲',snackpm:'🍌',dinner:'🥦',milk:'🍼'};
+function defaultSlots(){return SLOTS0.map(id=>({id,icon:SLOT_ICO[id],ka:'',en:'',milk:id==='milk',pin:id==='milk'?'last':''}))}
+function slotDefs(){const d=(typeof F!=='undefined'&&F&&F.slots&&F.slots.length)?F.slots:defaultSlots();const r={first:0,last:2};return d.map((x,i)=>[x,i]).sort((a,b)=>((r[a[0].pin]??1)-(r[b[0].pin]??1))||a[1]-b[1]).map(x=>x[0])}
+function refreshSlots(){SLOTS.length=0;slotDefs().forEach(x=>SLOTS.push(x.id))}
+function slotDef(id){return slotDefs().find(x=>x.id===id)}
+function slotName(id){const d=slotDef(id);if(!d)return lang()?'Other':'სხვა';const v=lang()?d.en:d.ka;if(v)return v;if(T['slot_'+id])return t('slot_'+id);return d.ka||d.en||'—'}
+function isMilkSlot(id){const d=slotDef(id);return !!(d&&d.milk)}
 const CATS=['fruit','veg','grain','meat','fish','legume','egg','dairy','nut','oil','herb','milk','other'];
 /* per 100 g/ml, order = NUT order. [id, emoji, cat, ka, en, bg, data, tipKa, tipEn] */
 const PRODUCTS=[
@@ -580,6 +588,7 @@ function render(){
 function weekStart(s){const d=new Date(s+'T12:00:00');const wd=(d.getDay()+6)%7;d.setDate(d.getDate()-wd);return ymd(d)}
 function barCls(pct,ulHit){if(ulHit)return 'ul';if(pct>115)return 'over';if(pct<50)return 'lo';return ''}
 function viewTracker(){
+ refreshSlots();
  const c=child(),date=ui.date,ws=weekStart(date),days=[0,1,2,3,4,5,6].map(i=>addDays(ws,i)),today=ymd(new Date());
  
  const hasMeals=d=>c.meals.some(m=>m.date===d);
@@ -590,8 +599,8 @@ function viewTracker(){
  const meals=c.meals.filter(m=>m.date===date);
  const slotsHtml=SLOTS.map(s=>{
   const ms=meals.filter(m=>m.slot===s);
-  return `<section class="slot"><div class="row"><h3>${t('slot_'+s)}</h3><button class="btn sm ghost sp" data-act="addmeal" data-slot="${s}" ${canEdit()?'':'disabled'}>+</button></div>
-  ${ms.length?ms.map(mealCard).join(''):`<div class="muted small" style="margin-top:4px">${t('nothingLogged')}</div>`}</section>`}).join('');
+  return `<section class="slot"><div class="row"><h3>${slotName(s)}</h3><button class="btn sm ghost sp" data-act="addmeal" data-slot="${s}" ${canEdit()?'':'disabled'}>+</button></div>
+  ${ms.length?ms.map(mealCard).join(''):`<div class="muted small" style="margin-top:4px">${t('nothingLogged')}</div>`}</section>`}).join('')+(()=>{const o=meals.filter(m=>!SLOTS.includes(m.slot));return o.length?`<section class="slot"><div class="row"><h3>${slotName('__')}</h3></div>${o.map(mealCard).join('')}</section>`:''})();
  return head+strip+`<div class="tgrid"><div class="card">${slotsHtml}</div><aside class="side">${daySummary(c,date)}${weightCard(c)}</aside></div>`;
 }
 function mealCard(m){
@@ -650,19 +659,21 @@ function productOptions(sel){
  return CATS.map(cat=>`<optgroup label="${t('cat_'+cat)}">${Object.values(PROD).filter(p=>p.cat===cat).sort((a,b)=>pname(a.id).localeCompare(pname(b.id),lang()?'en':'ka')).map(p=>`<option value="${p.id}" ${p.id===sel?'selected':''}>${p.emoji} ${esc(pname(p.id))}</option>`).join('')}</optgroup>`).join('');
 }
 function openMeal(id,slot){
+ refreshSlots();
  if(!guard())return;const c=child();
  const ex=id?c.meals.find(m=>m.id===id):null;
- const m=ex?JSON.parse(JSON.stringify(ex)):{id:uid(),date:ui.date,slot:slot||'breakfast',mode:'weighed',batch:'',eaten:'',items:[{pid:slot==='milk'?'breastmilk':'banana',g:''}]};
+ const m=ex?JSON.parse(JSON.stringify(ex)):{id:uid(),date:ui.date,slot:slot||'breakfast',mode:'weighed',batch:'',eaten:'',items:[{pid:isMilkSlot(slot)?'breastmilk':'banana',g:''}]};
  modalCtx={type:'meal',m,isNew:!ex};drawMeal();
 }
 function syncMeal(){const d=document.getElementById('m-date'),sl=document.getElementById('m-slot');if(d&&d.value)modalCtx.m.date=d.value;if(sl)modalCtx.m.slot=sl.value}
 function drawMeal(){
+ refreshSlots();
  syncMeal();
  const {m,isNew}=modalCtx;
  const rows=m.items.map((it,i)=>{const p=PROD[it.pid];return `<div class="irow"><select class="inp" data-mi="${i}" data-f="pid" aria-label="${t('product')}">${productOptions(it.pid)}</select><input class="inp" type="number" min="0" step="any" inputmode="decimal" data-mi="${i}" data-f="g" value="${it.g??''}" placeholder="${m.mode==='puree'?(lang()?'g':'გ'):(p&&unitLbl(p))}" aria-label="${t('amount')}"><button class="xbtn" data-act="mrm" data-i="${i}" aria-label="${t('del')}" ${m.items.length<2?'disabled':''}>×</button></div>`}).join('');
  modalCtx.keep=null;
  openModalKeep(`<h2>${isNew?t('addMeal'):t('edit')}</h2><div class="stack">
-  <div class="grid2"><label class="f">${t('date')}<input type="date" id="m-date" value="${m.date}"></label><label class="f">${t('slot')}<select id="m-slot">${SLOTS.map(s=>`<option value="${s}" ${m.slot===s?'selected':''}>${t('slot_'+s)}</option>`).join('')}</select></label></div>
+  <div class="grid2"><label class="f">${t('date')}<input type="date" id="m-date" value="${m.date}"></label><label class="f">${t('slot')}<select id="m-slot">${(SLOTS.includes(m.slot)?SLOTS:SLOTS.concat([m.slot])).map(s=>`<option value="${s}" ${m.slot===s?'selected':''}>${slotName(s)}</option>`).join('')}</select></label></div>
   <div class="seg" role="group" style="align-self:flex-start"><button data-act="mmode" data-v="weighed" aria-pressed="${m.mode==='weighed'}">${t('weighed')}</button><button data-act="mmode" data-v="puree" aria-pressed="${m.mode==='puree'}">${t('puree')}</button></div>
   ${m.mode==='puree'?`<div class="muted small">${t('ingredientsWeights')}</div>`:''}
   <div class="stack" style="gap:8px">${rows}</div>
@@ -836,7 +847,7 @@ document.addEventListener('click',e=>{
   case 'editmeal':openMeal(id);break;
   case 'delmeal':if(!guard())break;if(b.dataset.sure){c.meals=c.meals.filter(m=>m.id!==id);persist();render();toast(t('deleted'))}else{b.dataset.sure=1;b.textContent=t('yes');setTimeout(()=>{if(b.isConnected){delete b.dataset.sure;b.textContent=t('del')}},3000)}break;
   case 'mmode':modalCtx.m.mode=v;drawMeal();break;
-  case 'madd':modalCtx.m.items.push({pid:modalCtx.m.slot==='milk'?'formula':'apple',g:''});drawMeal();break;
+  case 'madd':modalCtx.m.items.push({pid:isMilkSlot(modalCtx.m.slot)?'formula':'apple',g:''});drawMeal();break;
   case 'mrm':modalCtx.m.items.splice(+b.dataset.i,1);drawMeal();break;
   case 'mclose':closeModal();break;
   case 'msave':saveMeal();break;
