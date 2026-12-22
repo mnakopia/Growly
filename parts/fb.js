@@ -18,13 +18,13 @@ function viewAdmin(){
  list.sort((a,b)=>(lang()?a.en:a.ka).localeCompare(lang()?b.en:b.ka,lang()?'en':'ka'));
  const cg=S.catalog;
  return `<div class="pagehead"><div><h2 class="sec">${t('admin')}</h2><div class="muted small">${t('adminNote')}</div></div></div>
- <div class="row" style="margin-bottom:14px"><span class="chip g">${Object.keys(PROD).length} ${t('productCount')}</span><span class="chip b">${cg.added.length} ${t('addedCount')}</span><span class="chip l">${S.recipes.length} ${t('recipeCount')}</span></div>
+ <div class="row" style="margin-bottom:14px"><span class="chip g">${Object.keys(PROD).length} ${t('productCount')}</span><span class="chip b">${cg.added.length} ${t('addedCount')}</span><span class="chip l">${S.recipes.filter(r=>!r.owner).length} ${t('recipeCount')}</span></div>
  <div class="card"><div class="row"><h3>${t('productsMgmt')}</h3><span class="sp row"><button class="btn sm" data-act="padd">+ ${t('addProduct')}</button><button class="btn sm ghost" data-act="padd" data-cat="milk">+ ${t('addFormula')}</button></span></div>
  <div class="row" style="margin:12px 0"><input class="inp" style="max-width:260px" id="aq" type="search" placeholder="${t('search')}" value="${esc(ui.aq)}"><select class="sel" data-chg="acat"><option value="all">${t('all')}</option>${CATS.map(c=>`<option value="${c}" ${ui.acat===c?'selected':''}>${t('cat_'+c)}</option>`).join('')}</select><span class="muted small">${list.length}</span></div>
  <div class="scroll" style="max-height:540px;overflow-y:auto"><table class="tbl">${list.map(p=>`<tr><td style="width:36px">${p.photo?`<img src="${p.photo}" alt="" style="width:30px;height:30px;border-radius:8px;object-fit:cover">`:p.emoji}</td><td>${esc(pname(p.id))}${p.custom?` <span class="chip g">${t('customBadge')}</span>`:(S.catalog.over[p.id]?` <span class="chip y">${t('editedBadge')}</span>`:'')}<div class="muted small">${t('cat_'+p.cat)} · ${fmt(p.d[0],0)} ${nunit(NUT[0])}</div></td><td style="white-space:nowrap;text-align:right"><button class="btn sm ghost" data-act="pedit" data-id="${p.id}">${t('edit')}</button> <button class="btn sm danger" data-act="pdel" data-id="${p.id}">${t('del')}</button></td></tr>`).join('')}</table></div>
  <div style="margin-top:12px"><button class="btn sm ghost" data-act="catreset">${t('resetCatalog')}</button></div></div>
  <div class="card"><div class="row"><h3>${t('recipesMgmt')}</h3><button class="btn sm sp" data-act="radd">+ ${t('addRecipe')}</button></div>
- <div class="stack" style="margin-top:10px;gap:6px">${S.recipes.map(r=>`<div class="row"><span>🥣 ${esc(rname(r))} <span class="chip b">${r.minAge}+</span></span><span class="sp row"><button class="btn sm ghost" data-act="redit" data-id="${r.id}">${t('edit')}</button><button class="btn sm danger" data-act="rdel" data-id="${r.id}">${t('del')}</button></span></div>`).join('')||`<div class="muted small">${t('noRecipes')}</div>`}</div></div>`;
+ <div class="stack" style="margin-top:10px;gap:6px">${S.recipes.filter(r=>!r.owner).map(r=>`<div class="row"><span>🥣 ${esc(rname(r))} <span class="chip b">${r.minAge}+</span></span><span class="sp row"><button class="btn sm ghost" data-act="redit" data-id="${r.id}">${t('edit')}</button><button class="btn sm danger" data-act="rdel" data-id="${r.id}">${t('del')}</button></span></div>`).join('')||`<div class="muted small">${t('noRecipes')}</div>`}</div></div>`;
 }
 
 /* ---- product form ---- */
@@ -89,7 +89,7 @@ document.addEventListener('click',e=>{
   case 'radding':syncRecipe();modalCtx.m.items.push({pid:'apple',g:''});drawRecipe();break;
   case 'rrm':syncRecipe();modalCtx.m.items.splice(+b.dataset.i,1);drawRecipe();break;
   case 'rsave':saveRecipe();break;
-  case 'rdel':if(!isAdmin())break;if(b.dataset.sure){S.recipes=S.recipes.filter(x=>x.id!==id);persist();closeModal();render();toast(t('deleted'))}else{b.dataset.sure=1;b.textContent=t('yes')}break;
+  case 'rdel':if(!canEditRecipe(id))break;if(b.dataset.sure){S.recipes=S.recipes.filter(x=>x.id!==id);persist();closeModal();render();toast(t('deleted'))}else{b.dataset.sure=1;b.textContent=t('yes')}break;
   case 'padd':openProduct(null,b.dataset.cat);break;
   case 'pedit':openProduct(id);break;
   case 'pdetailedit':closeModal();openProduct(id);break;

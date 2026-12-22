@@ -57,7 +57,7 @@ function recipeDetail(id){
  <h3 style="font-size:17px;margin:14px 0 6px">${t('steps')}</h3><ol style="margin:0;padding-left:20px">${steps.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>
  ${(lang()?r.noteEn:r.noteKa)?`<div class="preview" style="margin-top:12px">${esc(lang()?r.noteEn:r.noteKa)}</div>`:''}
  <div class="scroll" style="margin-top:14px"><table class="tbl"><tr><th></th><th>${t('per100recipe')}</th><th>${t('perBatch')}</th></tr>${rows}</table></div>
- <div class="row" style="justify-content:flex-end;margin-top:14px">${isAdmin()?`<button class="btn sm danger" data-act="rdel" data-id="${r.id}">${t('del')}</button><button class="btn sm ghost" data-act="redit" data-id="${r.id}">${t('edit')}</button>`:''}<button class="btn ghost" data-act="mclose">${t('close')}</button><button class="btn" data-act="ruse" data-id="${r.id}" ${canEdit()?'':'disabled'}>${t('useRecipe')}</button></div>`);
+ <div class="row" style="justify-content:flex-end;margin-top:14px">${canEditRecipe(r.id)?`<button class="btn sm danger" data-act="rdel" data-id="${r.id}">${t('del')}</button><button class="btn sm ghost" data-act="redit" data-id="${r.id}">${t('edit')}</button>`:''}<button class="btn ghost" data-act="mclose">${t('close')}</button><button class="btn" data-act="ruse" data-id="${r.id}" ${canEdit()?'':'disabled'}>${t('useRecipe')}</button></div>`);
 }
 function useRecipe(id){
  if(!guard())return;const r=S.recipes.find(x=>x.id===id);if(!r)return;const tt=recipeTotals(r);

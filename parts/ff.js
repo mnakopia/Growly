@@ -116,9 +116,11 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act=clrslo
 /* ---- child's reaction to recipes (per child, same scale as first tastes) ---- */
 Object.assign(T,{
  pickProduct:['აირჩიე პროდუქტი სიიდან','Pick a product from the list'],
+ myRecipes:['ჩემი დამატებული რეცეპტები','My added recipes'],mineTag:['ჩემი','Mine'],
+ mineEmpty:['აქ ჩნდება შენი რეცეპტები და ის რეცეპტები, რომლებიც საერთო სიიდან თავისთან გადაიტანე.','Your own recipes and recipes you moved here from the general list appear here.'],
+ toMine:['ჩემთან დამატება','Add to my recipes'],inMine:['ჩემს რეცეპტებშია · ამოღება','In my recipes · remove'],ownRecipe:['ეს შენი დამატებული რეცეპტია','This is a recipe you added'],
  rcpRea:['მოეწონა ბავშვს?','Did your child like it?'],
- rcpReaNote:['შენიშვნა (არასავალდებულო)','Note (optional)'],
- rcpReaHelp:['რეაქცია ინახება მხოლოდ ამ ბავშვისთვის.','The reaction is saved for this child only.']
+ rcpReaNote:['შენიშვნა (არასავალდებულო)','Note (optional)']
 });
 const RR_I={liked:'😍',curious:'🤔',neutral:'😐',refused:'🙅'},RR_C={liked:'--green-soft',curious:'--butter-soft',neutral:'--blue-soft',refused:'--apricot-soft'};
 function rrGet(id){const c=child();return c&&c.rrea&&c.rrea[id]||null}
@@ -128,16 +130,50 @@ function rrSet(id,v){const c=child();c.rrea=c.rrea||{};if(v)c.rrea[id]=v;else de
 .rrbtns{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.rrbtn{border:2px solid transparent;background:var(--rc);border-radius:16px;padding:8px 2px;display:grid;gap:2px;justify-items:center;font:inherit;font-size:12px;font-weight:700;cursor:pointer;color:inherit}
 .rrbtn span:first-child{font-size:26px}.rrbtn[aria-pressed=true]{border-color:var(--green);box-shadow:0 0 0 2px var(--green) inset}`;document.head.appendChild(st)})();
 (function(){
- const _vr=window.viewRecipes;window.viewRecipes=function(){let h=_vr();const c=child();if(!c||!c.rrea)return h;
-  for(const id of Object.keys(c.rrea)){const r=c.rrea[id];if(!r||!RR_I[r.reaction])continue;const k=`<button class="pcard" data-act="rdetail" data-id="${id}">`;h=h.replace(k,k+`<span class="rrb" style="--rc:var(${RR_C[r.reaction]})" title="${esc(t('rea_'+r.reaction))}">${RR_I[r.reaction]}</span>`)}
-  return h};
+
+ window.viewRecipes=function(){
+  const a=acct(),fid=a&&a.fid,c=child(),tab=ui.rtab==='mine'?'mine':'all';
+  const gen=S.recipes.filter(r=>!r.owner),own=S.recipes.filter(r=>r.owner===fid);
+  const savedIds=(F&&F.savedRecipes)||[],saved=savedIds.map(id=>gen.find(r=>r.id===id)).filter(Boolean);
+  let list=tab==='mine'?[...own,...saved]:gen;
+  const rf=ui.rrf||'all';
+  if(tab==='mine'&&rf!=='all')list=list.filter(r=>{const x=c&&c.rrea&&c.rrea[r.id];return x&&x.reaction===rf});
+  const card=r=>{const tt=recipeTotals(r),x=c&&c.rrea&&c.rrea[r.id];
+   const badge=x&&RR_I[x.reaction]?`<span class="rrb" style="--rc:var(${RR_C[x.reaction]})" title="${esc(t('rea_'+x.reaction))}">${RR_I[x.reaction]}</span>`:'';
+   const tag=r.owner?`<span class="chip y">${t('mineTag')}</span>`:(savedIds.includes(r.id)&&tab==='all'?`<span class="chip y">★ ${t('mineTag')}</span>`:'');
+   return `<button class="pcard" data-act="rdetail" data-id="${r.id}">${badge}<div class="pimg" style="background:var(--green-soft)" aria-hidden="true">🥣</div><div class="pbody"><b>${esc(rname(r))}</b><span class="row"><span class="chip b">${r.minAge}+ ${t('ageMonths')}</span><span class="chip g">${fmt(tt.g?tt.n[0]*100/tt.g:0,0)} ${nunit(NUT[0])} / 100 ${lang()?'g':'გ'}</span>${tag}</span><span class="muted small">${r.items.length} ${t('ingredients').toLowerCase()}</span></div></button>`};
+  const seg=`<div class="seg" role="group" style="margin-bottom:12px"><button data-act="rtab" data-v="all" aria-pressed="${tab==='all'}">${t('recipes')}</button><button data-act="rtab" data-v="mine" aria-pressed="${tab==='mine'}">${t('myRecipes')}</button></div>`;
+  const addBtn=tab==='all'?(isAdmin()?`<button class="btn" data-act="radd">+ ${t('addRecipe')}</button>`:''):`<button class="btn" data-act="raddmine" ${canEdit()?'':'disabled'}>+ ${t('addRecipe')}</button>`;
+  const chips=tab==='mine'?`<div class="row" style="margin:0 0 12px">${['all','liked','curious','neutral','refused'].map(k=>`<button class="chipbtn" data-act="rrf" data-v="${k}" aria-pressed="${rf===k}">${k==='all'?t('tasteFilter_all'):RR_I[k]+' '+t('rea_'+k)}</button>`).join('')}</div>`:'';
+  return `<div class="pagehead"><div><h2 class="sec">${tab==='mine'?t('myRecipes'):t('recipes')}</h2><div class="muted small">${list.length} ${t('recipeCount')}</div></div>${addBtn}</div>${seg}${chips}
+  ${list.length?`<div class="pgrid">${list.map(card).join('')}</div>`:`<div class="empty">${tab==='mine'?t('mineEmpty'):t('noRecipes')}</div>`}`};
+
  const _rd=window.recipeDetail;window.recipeDetail=function(id){_rd.apply(this,arguments);const c=child();if(!c)return;const sc=document.querySelector('#modal .scroll');if(!sc)return;const anchor=sc.closest('details')||sc;
   const cur=rrGet(id),ed=canEdit();
-  anchor.insertAdjacentHTML('beforebegin',`<div class="rrbox" data-rr="${id}"><h3>${t('rcpRea')}</h3><div class="rrbtns">${['liked','curious','neutral','refused'].map(k=>`<button type="button" class="rrbtn" data-act="rrset" data-id="${id}" data-v="${k}" style="--rc:var(${RR_C[k]})" aria-pressed="${cur&&cur.reaction===k}" ${ed?'':'disabled'}><span>${RR_I[k]}</span><span>${t('rea_'+k)}</span></button>`).join('')}</div>
-   <label class="f" style="margin-top:8px">${t('rcpReaNote')}<input class="inp" id="rr-note" value="${esc(cur&&cur.notes||'')}" ${ed?'':'disabled'}></label><div class="muted small" style="margin-top:6px">${t('rcpReaHelp')}</div></div>`)};
+  anchor.insertAdjacentHTML('beforebegin',`<div class="rrbox" data-rr="${id}"><h3>${lang()?'Did '+esc(c.name)+' like it?':'მოეწონა '+esc(c.name)+(/[\u10A0-\u10FF]$/.test(c.name)?'':'-')+'ს?'}</h3><div class="rrbtns">${['liked','curious','neutral','refused'].map(k=>`<button type="button" class="rrbtn" data-act="rrset" data-id="${id}" data-v="${k}" style="--rc:var(${RR_C[k]})" aria-pressed="${cur&&cur.reaction===k}" ${ed?'':'disabled'}><span>${RR_I[k]}</span><span>${t('rea_'+k)}</span></button>`).join('')}</div>
+   <label class="f" style="margin-top:8px">${t('rcpReaNote')}<input class="inp" id="rr-note" value="${esc(cur&&cur.notes||'')}" ${ed?'':'disabled'}></label></div>`)};
  document.addEventListener('click',e=>{const b=e.target.closest('[data-act=rrset]');if(!b)return;if(!guard())return;const id=b.dataset.id,k=b.dataset.v,cur=rrGet(id);
   const note=(document.getElementById('rr-note')||{}).value||'';
   if(cur&&cur.reaction===k)rrSet(id,null);else rrSet(id,{reaction:k,date:ymd(new Date()),notes:note.trim(),by:me().name});
   document.querySelectorAll('.rrbtn').forEach(x=>x.setAttribute('aria-pressed',String(!!rrGet(id)&&rrGet(id).reaction===x.dataset.v)));toast(t('saved'));if(ui.tab==='recipes'){const y=window.scrollY;const m=document.getElementById('modal');const keep=m&&m.innerHTML;render();window.scrollTo(0,y)}});
  document.addEventListener('change',e=>{if(e.target.id!=='rr-note')return;if(!guard())return;const box=e.target.closest('[data-rr]');if(!box)return;const id=box.dataset.rr,cur=rrGet(id);if(cur){cur.notes=e.target.value.trim();rrSet(id,cur)}});
+})();
+
+/* ---- my recipes ---- */
+function canEditRecipe(id){const r=S.recipes.find(x=>x.id===id);if(!r)return false;const a=acct();if(r.owner)return !!a&&r.owner===a.fid&&canEdit();return isAdmin()}
+window.openRecipe=function(id,mine){
+ if(!guard())return;const a=acct(),ex=id?S.recipes.find(x=>x.id===id):null;
+ if(ex&&!canEditRecipe(id))return;if(!ex&&!mine&&!isAdmin())return;
+ const m=ex?JSON.parse(JSON.stringify(ex)):{id:uid(),ka:'',en:'',minAge:6,items:[{pid:'apple',g:50}],stepsKa:'',stepsEn:'',noteKa:'',noteEn:''};
+ if(!ex&&mine)m.owner=a.fid;
+ modalCtx={type:'recipe',m,isNew:!ex};drawRecipe()};
+(function(){
+ const _rd2=window.recipeDetail;window.recipeDetail=function(id){_rd2.apply(this,arguments);const r=S.recipes.find(x=>x.id===id),box=document.querySelector('#modal .rrbox');if(!r||!box)return;
+  const saved=((F&&F.savedRecipes)||[]).includes(id);
+  box.insertAdjacentHTML('beforeend',r.owner?`<div class="muted small" style="margin-top:8px">⭐ ${t('ownRecipe')}</div>`:`<button type="button" class="btn sm ${saved?'':'ghost'}" style="margin-top:10px" data-act="rmine" data-id="${id}" ${canEdit()?'':'disabled'}>${saved?'★ '+t('inMine'):'☆ '+t('toMine')}</button>`)};
+ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;
+  if(a==='rtab'){ui.rtab=b.dataset.v;render()}
+  else if(a==='rrf'){ui.rrf=b.dataset.v;render()}
+  else if(a==='raddmine'){openRecipe(null,true)}
+  else if(a==='rmine'){if(!guard())return;const id=b.dataset.id;F.savedRecipes=F.savedRecipes||[];const i=F.savedRecipes.indexOf(id);if(i<0)F.savedRecipes.push(id);else F.savedRecipes.splice(i,1);persist();const on=i<0;b.className='btn sm '+(on?'':'ghost');b.textContent=on?'★ '+t('inMine'):'☆ '+t('toMine');render();toast(t('saved'))}});
 })();
