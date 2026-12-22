@@ -269,6 +269,15 @@ nav.tabs button:not([aria-current="page"]):hover{background:var(--green-soft);co
 .mascot{background:rgba(255,255,255,.65);object-fit:contain;padding:2px}
 .welcome .kidname{font-family:var(--display);font-weight:900;font-size:19px;color:var(--green)}
 .nutdet{margin-top:14px;border-radius:16px;background:var(--surface2);padding:10px 14px}.nutdet summary{cursor:pointer;font-weight:800;color:var(--green-ink)}.nutdet .scroll{margin-top:10px}
+
+.srcbox{margin:12px 0;padding:10px 12px;border-radius:14px;font-size:13px;line-height:1.45;background:var(--surface2);border:1px solid var(--line)}
+.srcbox b{display:inline-flex;align-items:center;gap:6px;font-family:var(--display);font-weight:800}
+.srcbox .sd{width:9px;height:9px;border-radius:50%;background:var(--muted);display:inline-block}
+.srcbox.v{background:var(--green-soft)}.srcbox.v .sd{background:var(--green)}
+.srcbox.p{background:var(--butter-soft)}.srcbox.p .sd{background:#E0A526}
+.srcbox.e{background:var(--apricot-soft)}.srcbox.e .sd{background:var(--coral,#F29B83)}
+.srcbox a{color:var(--green);font-weight:700}
+.srcbox .sn{margin-top:4px;color:var(--muted)}
 </style>
 
 <div id="app"></div>
@@ -336,7 +345,7 @@ const T={
  next:['შემდეგი','Next'],back:['უკან','Back'],finish:['დასრულება','Finish'],regNote:['ეს არის პროტოტიპი: ანგარიში და მონაცემები რჩება მხოლოდ ამ ბრაუზერში, პაროლი არ გამოიყენება.','This is a prototype: the account and data stay in this browser only, and no password is used.'],
  startingKcal:['საწყისი კალორიული მიზანი (EER)','Starting calorie target (EER)'],required:['შეავსეთ სახელი და დაბადების თარიღი.','Please fill in name and date of birth.'],
  disclaimer:['Growly არის კვების მონიტორინგისა და დაგეგმვის დამხმარე ინსტრუმენტი და არ ანაცვლებს პედიატრის ან ბავშვთა ნუტრიციოლოგის კონსულტაციას, განსაკუთრებით ალერგიული რეაქციების ან წონის დეფიციტის შემთხვევაში.','Growly helps you monitor and plan feeding. It does not replace advice from a pediatrician or child nutritionist, especially for allergic reactions or low weight.'],
- sources:['წყაროები: USDA FoodData Central, NASEM / NIH DRI.','Sources: USDA FoodData Central, NASEM / NIH DRI.'],
+ sources:['პროდუქტების ნუტრიენტული მონაცემები მიახლოებითია: თითოეულ პროდუქტზე ჩანს, არის თუ არა გადამოწმებული USDA FoodData Central-ით. ნორმები: NASEM / NIH DRI.','Food nutrient values are approximate: each product shows whether it was checked against USDA FoodData Central. Reference intakes: NASEM / NIH DRI.'],
  legend:['ნორმების ტიპები','Kinds of reference values'],
  you:['თქვენ','you'],mgr:['როლი','Role'],confirmDel:['დარწმუნებული ხართ?','Are you sure?'],yes:['დიახ, წაშლა','Yes, delete'],
  lastWeight:['ბოლო წონა','Latest weight'],onDate:['თარიღისთვის','on this date'],
@@ -383,16 +392,16 @@ const PRODUCTS=[
  ['pear','🍐','fruit','მსხალი','Pear','--green-soft',[57,.4,.1,.01,15.2,9.8,3.1,83.7,9,.18,7,12,116,1,.1,1,4.3,0,.12,4.4,.012,.026,.161,.029,0,7],'მომწიფებული მსხალი აორთქლეთ და გახეხეთ; ეხმარება ყაბზობას.','Steam ripe pear and puree; can help with constipation.'],
  ['blueberry','🫐','fruit','მოცვი','Blueberry','--blue-soft',[57,.7,.3,.03,14.5,10,2.4,84.2,6,.28,6,12,77,1,.16,3,9.7,0,.57,19.3,.037,.041,.418,.052,0,6],'მთლიანი კენკრა დაჭყლიტეთ, რომ დახრჩობის რისკი არ იყოს.','Crush whole berries to avoid a choking risk.'],
  ['strawberry','🍓','fruit','მარწყვი','Strawberry','--apricot-soft',[32,.7,.3,.02,7.7,4.9,2,90.9,16,.41,13,24,153,1,.14,1,58.8,0,.29,2.2,.024,.022,.386,.047,0,24],'გახეხეთ ან დაჭერით წვრილად; შეიძლება კანზე გამონაყარი გამოიწვიოს, დააკვირდით.','Mash or slice thin; can cause skin rash in some babies, watch closely.'],
- ['sweetpotato','🍠','veg','ტკბილი კარტოფილი','Sweet potato','--apricot-soft',[90,2,.15,.03,20.7,6.5,3.3,75.8,38,.69,27,54,475,36,.32,961,19.6,0,.71,2.3,.1,.11,1.49,.29,0,6],'გამოაცხვეთ და დაჭყლიტეთ; A ვიტამინის ძლიერი წყაროა.','Bake and mash; a strong source of vitamin A.'],
+ ['sweetpotato','🍠','veg','ტკბილი კარტოფილი','Sweet potato','--apricot-soft',[86,1.57,0.05,0.018,20.12,4.18,3,77.3,30,0.61,25,47,337,55,0.3,709,2.4,0,0.26,1.8,0.078,0.061,0.557,0.209,0,11],'გამოაცხვეთ და დაჭყლიტეთ; A ვიტამინის ძლიერი წყაროა.','Bake and mash; a strong source of vitamin A.'],
  ['spinach','🥬','veg','ისპანახი','Spinach','--green-soft',[23,2.9,.4,.06,3.6,.4,2.2,91.4,99,2.71,79,49,558,79,.53,469,28.1,0,2.03,482.9,.078,.189,.724,.195,0,194],'მოხარშეთ და დაადულეთ; შეურიეთ სხვა ბოსტნეულს.','Cook and blend; mix with other vegetables.'],
- ['broccoli','🥦','veg','ბროკოლი','Broccoli','--green-soft',[34,2.8,.4,.04,6.6,1.7,2.6,89.3,47,.73,21,66,316,33,.41,31,89.2,0,.78,101.6,.071,.117,.639,.175,0,63],'აორთქლეთ რბილად; პატარა ყლორტი კარგია ხელით ასაღებად.','Steam until soft; small florets work for self-feeding.'],
+ ['broccoli','🥦','veg','ბროკოლი','Broccoli','--green-soft',[34,2.8,.4,0.114,6.6,1.7,2.6,89.3,47,.73,21,66,316,33,.41,31,89.2,0,.78,101.6,.071,.117,.639,.175,0,63],'აორთქლეთ რბილად; პატარა ყლორტი კარგია ხელით ასაღებად.','Steam until soft; small florets work for self-feeding.'],
  ['carrot','🥕','veg','სტაფილო','Carrot','--apricot-soft',[41,.9,.2,.04,9.6,4.7,2.8,88.3,33,.3,12,35,320,69,.24,835,5.9,0,.66,13.2,.066,.058,.983,.138,0,19],'მოხარშეთ სანამ გახდება ძალიან რბილი; ნედლი სტაფილო დახრჩობის რისკია.','Cook until very soft; raw carrot is a choking hazard.'],
  ['peas','🫛','veg','მწვანე ბარდა','Green peas','--green-soft',[81,5.4,.4,.07,14.5,5.7,5.1,78.9,25,1.47,33,108,244,5,1.24,38,40,0,.13,24.8,.266,.132,2.09,.169,0,65],'მოხარშეთ და გახეხეთ; კანი დაჭყლიტეთ.','Cook and mash; crush the skins.'],
  ['squash','🎃','veg','გოგრა (ბატერნატი)','Butternut squash','--butter-soft',[45,1,.1,.02,11.7,2.2,2,86.4,48,.7,34,33,352,4,.15,532,21,0,1.44,1.1,.1,.02,1.2,.154,0,27],'გამოაცხვეთ და გახეხეთ; ტკბილი გემო უყვართ.','Roast and puree; babies like the sweet taste.'],
  ['oats','🥣','protein','შვრიის ფაფა','Oatmeal','--butter-soft',[71,2.5,1.5,.26,12,.3,1.7,83.6,9,.9,27,77,70,49,.99,0,0,0,.08,.4,.076,.019,.22,.01,0,6],'მოხარშეთ წყალზე ან რძეზე, შაქრისა და მარილის გარეშე.','Cook in water or milk, with no sugar or salt.'],
  ['lentils','🫘','protein','წითელი ოსპი','Red lentils','--apricot-soft',[116,9,.4,.05,20.1,1.8,7.9,69.6,19,3.33,36,180,369,2,1.27,0,1.5,0,.11,1.7,.169,.073,1.06,.178,0,181],'კარგად მოხარშეთ და დაადულეთ; მცენარეული რკინის წყაროა, C ვიტამინთან ერთად უკეთ ითვისება.','Cook well and blend; plant iron absorbs better with vitamin C.'],
  ['eggyolk','🥚','protein','კვერცხის გული','Egg yolk','--butter-soft',[322,15.9,26.5,9.55,3.6,.6,0,52.9,129,2.73,5,390,109,48,2.3,381,0,5.4,2.58,.7,.176,.528,.024,.35,1.95,146],'კარგად მოხარშეთ და დაიჭყლიტეთ. ალერგენია, პირველად მცირე რაოდენობით.','Cook hard and mash. Common allergen, start with a small amount.'],
- ['salmon','🐟','protein','ველური ორაგული','Wild salmon','--blue-soft',[182,25.4,8.1,1.3,0,0,0,64,13,.8,37,325,628,56,.7,12,0,11,1.1,.5,.34,.12,9,.94,3.2,29],'კარგად მოხარშეთ და ძვლები გულდასმით ამოაცალეთ; D ვიტამინისა და ომეგა-3 წყარო.','Cook thoroughly and remove all bones; source of vitamin D and omega-3.'],
+ ['salmon','🐟','protein','ველური ორაგული','Wild salmon','--blue-soft',[182,25.4,8.1,1.3,0,0,0,64,13,.8,37,325,628,56,.7,12,0,11,1.1,.5,0.27,0.48,10.1,.94,3.2,29],'კარგად მოხარშეთ და ძვლები გულდასმით ამოაცალეთ; D ვიტამინისა და ომეგა-3 წყარო.','Cook thoroughly and remove all bones; source of vitamin D and omega-3.'],
  ['chicken','🍗','protein','ქათმის მკერდი (ფილე)','Chicken breast','--apricot-soft',[165,31,3.6,1,0,0,0,65,15,1.04,29,228,256,74,1,6,0,.1,.27,.3,.07,.114,13.7,.6,.34,4],'მოხარშეთ და დაადულეთ ბულიონთან ერთად ან დაჭერით ძაფებად.','Cook and blend with broth, or shred into strands.'],
  ['poult','🐤','protein','წიწილა','Young chicken','--butter-soft',[209,26,10.9,3,0,0,0,61,11,1.3,23,200,240,95,2.4,18,0,.1,.3,2.4,.07,.2,6.3,.3,.4,7],'კარგად მოხარშეთ, ძვლები და კანი მოაცილეთ; ბარკალი უფრო რკინიანია.','Cook thoroughly, remove bones and skin; thigh meat has more iron.'],
  ['beef','🥩','protein','საქონლის ხორცი','Beef','--danger-soft',[217,26.1,11.8,4.7,0,0,0,60,18,2.7,21,198,318,72,5.7,7,0,.1,.4,1.5,.05,.18,5.5,.37,2.6,9],'რკინისა და თუთიის კარგი წყაროა; დაადულეთ ან დაფქვით ძალიან წვრილად.','Great source of iron and zinc; blend or mince very fine.'],

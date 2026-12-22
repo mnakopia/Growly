@@ -30,13 +30,13 @@ function viewAdmin(){
 /* ---- product form ---- */
 function openProduct(id,preset){
  if(!isAdmin())return;const ex=id?PROD[id]:null;
- const m=ex?JSON.parse(JSON.stringify({id:ex.id,cat:ex.cat,ka:ex.ka,en:ex.en,emoji:ex.emoji,unit:ex.unit,d:ex.d,tk:ex.tk,te:ex.te,nk:ex.nk,ne:ex.ne,photo:ex.photo,mercury:ex.mercury,fatPct:ex.fatPct,addedSugar:ex.addedSugar,custom:ex.custom})):
-  {id:null,cat:preset||'fruit',ka:'',en:'',emoji:'',unit:(preset==='milk'?'ml':'g'),d:new Array(26).fill(''),tk:'',te:'',nk:'',ne:'',photo:'',mercury:'',fatPct:'',addedSugar:false,custom:true};
+ const m=ex?JSON.parse(JSON.stringify({id:ex.id,cat:ex.cat,ka:ex.ka,en:ex.en,emoji:ex.emoji,unit:ex.unit,d:ex.d,tk:ex.tk,te:ex.te,nk:ex.nk,ne:ex.ne,photo:ex.photo,srcNote:ex.srcNote||'',mercury:ex.mercury,fatPct:ex.fatPct,addedSugar:ex.addedSugar,custom:ex.custom})):
+  {id:null,cat:preset||'fruit',ka:'',en:'',emoji:'',unit:(preset==='milk'?'ml':'g'),d:new Array(26).fill(''),tk:'',te:'',nk:'',ne:'',photo:'',srcNote:'',mercury:'',fatPct:'',addedSugar:false,custom:true};
  modalCtx={type:'product',m,isNew:!ex};drawProduct();
 }
 function syncProduct(){
  const m=modalCtx.m,g=i=>document.getElementById(i);if(!g('pf-ka'))return;
- m.cat=g('pf-cat').value;m.ka=g('pf-ka').value;m.en=g('pf-en').value;m.emoji=g('pf-emoji').value;m.unit=g('pf-unit').value;m.tk=g('pf-tk').value;m.te=g('pf-te').value;m.nk=g('pf-nk').value;m.ne=g('pf-ne').value;
+ m.cat=g('pf-cat').value;m.ka=g('pf-ka').value;m.en=g('pf-en').value;m.emoji=g('pf-emoji').value;m.unit=g('pf-unit').value;m.tk=g('pf-tk').value;m.te=g('pf-te').value;m.nk=g('pf-nk').value;m.ne=g('pf-ne').value;if(g('pf-src'))m.srcNote=g('pf-src').value;
  if(g('pf-merc'))m.mercury=g('pf-merc').value;if(g('pf-fat'))m.fatPct=g('pf-fat').value;if(g('pf-sugar'))m.addedSugar=g('pf-sugar').checked;
  document.querySelectorAll('[data-pn]').forEach(el=>{m.d[+el.dataset.pn]=el.value});
 }
@@ -55,6 +55,7 @@ function drawProduct(prevCat){
  ${m.cat==='dairy'?`<div class="grid2"><label class="f">${t('fatPct')}<input class="inp" type="number" step="any" min="0" max="100" id="pf-fat" value="${m.fatPct??''}"></label><label class="row small" style="gap:8px;align-self:end"><input type="checkbox" id="pf-sugar" ${m.addedSugar?'checked':''}> ${t('addedSugar')}</label></div>`:''}
  <div class="grid2"><label class="f">${t('tipKa')}<textarea id="pf-tk" rows="2">${esc(m.tk)}</textarea></label><label class="f">${t('tipEn')}<textarea id="pf-te" rows="2">${esc(m.te)}</textarea></label></div>
  <div class="grid2"><label class="f">${t('noteKa')}<textarea id="pf-nk" rows="2">${esc(m.nk)}</textarea></label><label class="f">${t('noteEn')}<textarea id="pf-ne" rows="2">${esc(m.ne)}</textarea></label></div>
+ <label class="f">${lang()?'Source of the values (e.g. USDA FDC ID, package label)':'მნიშვნელობების წყარო (მაგ. USDA FDC ID, შეფუთვის ეტიკეტი)'}<input class="inp" id="pf-src" value="${esc(m.srcNote||'')}"></label>
  <div id="m-err" class="small" style="color:var(--danger)"></div>
  <div class="row" style="justify-content:flex-end"><button class="btn ghost" data-act="mclose">${t('cancel')}</button><button class="btn" data-act="psave">${t('save')}</button></div></div>`);
 }
@@ -63,7 +64,7 @@ function saveProduct(){
  if(!m.ka.trim()&&!m.en.trim()){err.textContent=t('required');return}
  if(!m.ka.trim())m.ka=m.en;if(!m.en.trim())m.en=m.ka;
  const d=m.d.map(v=>{const x=parseFloat(v);return isNaN(x)?0:x});
- const out={id:m.id,cat:m.cat,ka:m.ka.trim(),en:m.en.trim(),emoji:m.emoji.trim()||CATEMOJI[m.cat]||'🍽️',unit:m.unit,d,tk:m.tk,te:m.te,nk:m.nk,ne:m.ne,photo:m.photo,bg:CATBG[m.cat]||'--surface2',mercury:m.cat==='fish'?(m.mercury||''):'',fatPct:m.cat==='dairy'&&m.fatPct!==''&&m.fatPct!=null?+m.fatPct:null,addedSugar:m.cat==='dairy'?!!m.addedSugar:false};
+ const out={id:m.id,cat:m.cat,ka:m.ka.trim(),en:m.en.trim(),emoji:m.emoji.trim()||CATEMOJI[m.cat]||'🍽️',unit:m.unit,d,tk:m.tk,te:m.te,nk:m.nk,ne:m.ne,photo:m.photo,srcNote:(m.srcNote||'').trim(),bg:CATBG[m.cat]||'--surface2',mercury:m.cat==='fish'?(m.mercury||''):'',fatPct:m.cat==='dairy'&&m.fatPct!==''&&m.fatPct!=null?+m.fatPct:null,addedSugar:m.cat==='dairy'?!!m.addedSugar:false};
  const cg=S.catalog;
  if(isNew){out.id='c_'+uid();cg.added.push(out)}
  else if(m.custom){const i=cg.added.findIndex(x=>x.id===m.id);if(i>=0)cg.added[i]=out}

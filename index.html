@@ -269,6 +269,15 @@ nav.tabs button:not([aria-current="page"]):hover{background:var(--green-soft);co
 .mascot{background:rgba(255,255,255,.65);object-fit:contain;padding:2px}
 .welcome .kidname{font-family:var(--display);font-weight:900;font-size:19px;color:var(--green)}
 .nutdet{margin-top:14px;border-radius:16px;background:var(--surface2);padding:10px 14px}.nutdet summary{cursor:pointer;font-weight:800;color:var(--green-ink)}.nutdet .scroll{margin-top:10px}
+
+.srcbox{margin:12px 0;padding:10px 12px;border-radius:14px;font-size:13px;line-height:1.45;background:var(--surface2);border:1px solid var(--line)}
+.srcbox b{display:inline-flex;align-items:center;gap:6px;font-family:var(--display);font-weight:800}
+.srcbox .sd{width:9px;height:9px;border-radius:50%;background:var(--muted);display:inline-block}
+.srcbox.v{background:var(--green-soft)}.srcbox.v .sd{background:var(--green)}
+.srcbox.p{background:var(--butter-soft)}.srcbox.p .sd{background:#E0A526}
+.srcbox.e{background:var(--apricot-soft)}.srcbox.e .sd{background:var(--coral,#F29B83)}
+.srcbox a{color:var(--green);font-weight:700}
+.srcbox .sn{margin-top:4px;color:var(--muted)}
 </style>
 
 <div id="app"></div>
@@ -336,7 +345,7 @@ const T={
  next:['შემდეგი','Next'],back:['უკან','Back'],finish:['დასრულება','Finish'],regNote:['ეს არის პროტოტიპი: ანგარიში და მონაცემები რჩება მხოლოდ ამ ბრაუზერში, პაროლი არ გამოიყენება.','This is a prototype: the account and data stay in this browser only, and no password is used.'],
  startingKcal:['საწყისი კალორიული მიზანი (EER)','Starting calorie target (EER)'],required:['შეავსეთ სახელი და დაბადების თარიღი.','Please fill in name and date of birth.'],
  disclaimer:['Growly არის კვების მონიტორინგისა და დაგეგმვის დამხმარე ინსტრუმენტი და არ ანაცვლებს პედიატრის ან ბავშვთა ნუტრიციოლოგის კონსულტაციას, განსაკუთრებით ალერგიული რეაქციების ან წონის დეფიციტის შემთხვევაში.','Growly helps you monitor and plan feeding. It does not replace advice from a pediatrician or child nutritionist, especially for allergic reactions or low weight.'],
- sources:['წყაროები: USDA FoodData Central, NASEM / NIH DRI.','Sources: USDA FoodData Central, NASEM / NIH DRI.'],
+ sources:['პროდუქტების ნუტრიენტული მონაცემები მიახლოებითია: თითოეულ პროდუქტზე ჩანს, არის თუ არა გადამოწმებული USDA FoodData Central-ით. ნორმები: NASEM / NIH DRI.','Food nutrient values are approximate: each product shows whether it was checked against USDA FoodData Central. Reference intakes: NASEM / NIH DRI.'],
  legend:['ნორმების ტიპები','Kinds of reference values'],
  you:['თქვენ','you'],mgr:['როლი','Role'],confirmDel:['დარწმუნებული ხართ?','Are you sure?'],yes:['დიახ, წაშლა','Yes, delete'],
  lastWeight:['ბოლო წონა','Latest weight'],onDate:['თარიღისთვის','on this date'],
@@ -383,16 +392,16 @@ const PRODUCTS=[
  ['pear','🍐','fruit','მსხალი','Pear','--green-soft',[57,.4,.1,.01,15.2,9.8,3.1,83.7,9,.18,7,12,116,1,.1,1,4.3,0,.12,4.4,.012,.026,.161,.029,0,7],'მომწიფებული მსხალი აორთქლეთ და გახეხეთ; ეხმარება ყაბზობას.','Steam ripe pear and puree; can help with constipation.'],
  ['blueberry','🫐','fruit','მოცვი','Blueberry','--blue-soft',[57,.7,.3,.03,14.5,10,2.4,84.2,6,.28,6,12,77,1,.16,3,9.7,0,.57,19.3,.037,.041,.418,.052,0,6],'მთლიანი კენკრა დაჭყლიტეთ, რომ დახრჩობის რისკი არ იყოს.','Crush whole berries to avoid a choking risk.'],
  ['strawberry','🍓','fruit','მარწყვი','Strawberry','--apricot-soft',[32,.7,.3,.02,7.7,4.9,2,90.9,16,.41,13,24,153,1,.14,1,58.8,0,.29,2.2,.024,.022,.386,.047,0,24],'გახეხეთ ან დაჭერით წვრილად; შეიძლება კანზე გამონაყარი გამოიწვიოს, დააკვირდით.','Mash or slice thin; can cause skin rash in some babies, watch closely.'],
- ['sweetpotato','🍠','veg','ტკბილი კარტოფილი','Sweet potato','--apricot-soft',[90,2,.15,.03,20.7,6.5,3.3,75.8,38,.69,27,54,475,36,.32,961,19.6,0,.71,2.3,.1,.11,1.49,.29,0,6],'გამოაცხვეთ და დაჭყლიტეთ; A ვიტამინის ძლიერი წყაროა.','Bake and mash; a strong source of vitamin A.'],
+ ['sweetpotato','🍠','veg','ტკბილი კარტოფილი','Sweet potato','--apricot-soft',[86,1.57,0.05,0.018,20.12,4.18,3,77.3,30,0.61,25,47,337,55,0.3,709,2.4,0,0.26,1.8,0.078,0.061,0.557,0.209,0,11],'გამოაცხვეთ და დაჭყლიტეთ; A ვიტამინის ძლიერი წყაროა.','Bake and mash; a strong source of vitamin A.'],
  ['spinach','🥬','veg','ისპანახი','Spinach','--green-soft',[23,2.9,.4,.06,3.6,.4,2.2,91.4,99,2.71,79,49,558,79,.53,469,28.1,0,2.03,482.9,.078,.189,.724,.195,0,194],'მოხარშეთ და დაადულეთ; შეურიეთ სხვა ბოსტნეულს.','Cook and blend; mix with other vegetables.'],
- ['broccoli','🥦','veg','ბროკოლი','Broccoli','--green-soft',[34,2.8,.4,.04,6.6,1.7,2.6,89.3,47,.73,21,66,316,33,.41,31,89.2,0,.78,101.6,.071,.117,.639,.175,0,63],'აორთქლეთ რბილად; პატარა ყლორტი კარგია ხელით ასაღებად.','Steam until soft; small florets work for self-feeding.'],
+ ['broccoli','🥦','veg','ბროკოლი','Broccoli','--green-soft',[34,2.8,.4,0.114,6.6,1.7,2.6,89.3,47,.73,21,66,316,33,.41,31,89.2,0,.78,101.6,.071,.117,.639,.175,0,63],'აორთქლეთ რბილად; პატარა ყლორტი კარგია ხელით ასაღებად.','Steam until soft; small florets work for self-feeding.'],
  ['carrot','🥕','veg','სტაფილო','Carrot','--apricot-soft',[41,.9,.2,.04,9.6,4.7,2.8,88.3,33,.3,12,35,320,69,.24,835,5.9,0,.66,13.2,.066,.058,.983,.138,0,19],'მოხარშეთ სანამ გახდება ძალიან რბილი; ნედლი სტაფილო დახრჩობის რისკია.','Cook until very soft; raw carrot is a choking hazard.'],
  ['peas','🫛','veg','მწვანე ბარდა','Green peas','--green-soft',[81,5.4,.4,.07,14.5,5.7,5.1,78.9,25,1.47,33,108,244,5,1.24,38,40,0,.13,24.8,.266,.132,2.09,.169,0,65],'მოხარშეთ და გახეხეთ; კანი დაჭყლიტეთ.','Cook and mash; crush the skins.'],
  ['squash','🎃','veg','გოგრა (ბატერნატი)','Butternut squash','--butter-soft',[45,1,.1,.02,11.7,2.2,2,86.4,48,.7,34,33,352,4,.15,532,21,0,1.44,1.1,.1,.02,1.2,.154,0,27],'გამოაცხვეთ და გახეხეთ; ტკბილი გემო უყვართ.','Roast and puree; babies like the sweet taste.'],
  ['oats','🥣','protein','შვრიის ფაფა','Oatmeal','--butter-soft',[71,2.5,1.5,.26,12,.3,1.7,83.6,9,.9,27,77,70,49,.99,0,0,0,.08,.4,.076,.019,.22,.01,0,6],'მოხარშეთ წყალზე ან რძეზე, შაქრისა და მარილის გარეშე.','Cook in water or milk, with no sugar or salt.'],
  ['lentils','🫘','protein','წითელი ოსპი','Red lentils','--apricot-soft',[116,9,.4,.05,20.1,1.8,7.9,69.6,19,3.33,36,180,369,2,1.27,0,1.5,0,.11,1.7,.169,.073,1.06,.178,0,181],'კარგად მოხარშეთ და დაადულეთ; მცენარეული რკინის წყაროა, C ვიტამინთან ერთად უკეთ ითვისება.','Cook well and blend; plant iron absorbs better with vitamin C.'],
  ['eggyolk','🥚','protein','კვერცხის გული','Egg yolk','--butter-soft',[322,15.9,26.5,9.55,3.6,.6,0,52.9,129,2.73,5,390,109,48,2.3,381,0,5.4,2.58,.7,.176,.528,.024,.35,1.95,146],'კარგად მოხარშეთ და დაიჭყლიტეთ. ალერგენია, პირველად მცირე რაოდენობით.','Cook hard and mash. Common allergen, start with a small amount.'],
- ['salmon','🐟','protein','ველური ორაგული','Wild salmon','--blue-soft',[182,25.4,8.1,1.3,0,0,0,64,13,.8,37,325,628,56,.7,12,0,11,1.1,.5,.34,.12,9,.94,3.2,29],'კარგად მოხარშეთ და ძვლები გულდასმით ამოაცალეთ; D ვიტამინისა და ომეგა-3 წყარო.','Cook thoroughly and remove all bones; source of vitamin D and omega-3.'],
+ ['salmon','🐟','protein','ველური ორაგული','Wild salmon','--blue-soft',[182,25.4,8.1,1.3,0,0,0,64,13,.8,37,325,628,56,.7,12,0,11,1.1,.5,0.27,0.48,10.1,.94,3.2,29],'კარგად მოხარშეთ და ძვლები გულდასმით ამოაცალეთ; D ვიტამინისა და ომეგა-3 წყარო.','Cook thoroughly and remove all bones; source of vitamin D and omega-3.'],
  ['chicken','🍗','protein','ქათმის მკერდი (ფილე)','Chicken breast','--apricot-soft',[165,31,3.6,1,0,0,0,65,15,1.04,29,228,256,74,1,6,0,.1,.27,.3,.07,.114,13.7,.6,.34,4],'მოხარშეთ და დაადულეთ ბულიონთან ერთად ან დაჭერით ძაფებად.','Cook and blend with broth, or shred into strands.'],
  ['poult','🐤','protein','წიწილა','Young chicken','--butter-soft',[209,26,10.9,3,0,0,0,61,11,1.3,23,200,240,95,2.4,18,0,.1,.3,2.4,.07,.2,6.3,.3,.4,7],'კარგად მოხარშეთ, ძვლები და კანი მოაცილეთ; ბარკალი უფრო რკინიანია.','Cook thoroughly, remove bones and skin; thigh meat has more iron.'],
  ['beef','🥩','protein','საქონლის ხორცი','Beef','--danger-soft',[217,26.1,11.8,4.7,0,0,0,60,18,2.7,21,198,318,72,5.7,7,0,.1,.4,1.5,.05,.18,5.5,.37,2.6,9],'რკინისა და თუთიის კარგი წყაროა; დაადულეთ ან დაფქვით ძალიან წვრილად.','Great source of iron and zinc; blend or mince very fine.'],
@@ -416,7 +425,7 @@ X('celeriac','veg','ბოლქვიანი ნიახური','Celeriac
 X('parsnip','veg','პასტერნაკი','Parsnip',[75,1.2,.3,.05,18,4.8,4.9,80,36,.59,29,71,375,10,.59,0,17,0,1.49,22.5,.09,.05,.7,.09,0,67]);
 X('daikon','veg','დაიკონი (ბოლოკის სახეობა)','Daikon radish',[18,.6,.1,.03,4.1,2.5,1.6,94.6,27,.4,16,23,227,21,.15,0,22,0,0,0,.02,.02,.3,.046,0,28]);
 X('zucchini','veg','ყაბაყი','Zucchini',[17,1.2,.32,.08,3.1,2.5,1,94.6,16,.37,18,38,261,8,.32,10,17.9,0,.12,4.3,.045,.094,.451,.163,0,24]);
-X('pumpkin','veg','გოგრა','Pumpkin',[26,1,.1,.05,6.5,2.8,.5,91.6,21,.8,12,44,340,1,.32,426,9,0,.44,1.1,.05,.11,.6,.06,0,16]);
+X('pumpkin','veg','გოგრა','Pumpkin',[26,1,.1,.05,6.5,2.8,.5,91.6,21,.8,12,44,340,1,.32,426,9,0,1.06,1.1,.05,.11,.6,.06,0,16]);
 X('eggplant','veg','ბადრიჯანი','Eggplant',[25,.98,.18,.03,5.9,3.5,3,92.3,9,.23,14,24,229,2,.16,1,2.2,0,.3,3.5,.039,.037,.649,.084,0,22]);
 X('cucumber','veg','კიტრი','Cucumber',[15,.65,.11,.04,3.6,1.7,.5,95.2,16,.28,13,24,147,2,.2,5,2.8,0,.03,16.4,.027,.033,.098,.04,0,7]);
 X('pattypan','veg','პატისონი','Pattypan squash',[18,1.2,.2,.05,3.8,2.5,1.1,94,18,.4,17,36,260,3,.3,10,17,0,.1,4,.05,.09,.45,.16,0,24]);
@@ -1300,13 +1309,13 @@ function viewAdmin(){
 /* ---- product form ---- */
 function openProduct(id,preset){
  if(!isAdmin())return;const ex=id?PROD[id]:null;
- const m=ex?JSON.parse(JSON.stringify({id:ex.id,cat:ex.cat,ka:ex.ka,en:ex.en,emoji:ex.emoji,unit:ex.unit,d:ex.d,tk:ex.tk,te:ex.te,nk:ex.nk,ne:ex.ne,photo:ex.photo,mercury:ex.mercury,fatPct:ex.fatPct,addedSugar:ex.addedSugar,custom:ex.custom})):
-  {id:null,cat:preset||'fruit',ka:'',en:'',emoji:'',unit:(preset==='milk'?'ml':'g'),d:new Array(26).fill(''),tk:'',te:'',nk:'',ne:'',photo:'',mercury:'',fatPct:'',addedSugar:false,custom:true};
+ const m=ex?JSON.parse(JSON.stringify({id:ex.id,cat:ex.cat,ka:ex.ka,en:ex.en,emoji:ex.emoji,unit:ex.unit,d:ex.d,tk:ex.tk,te:ex.te,nk:ex.nk,ne:ex.ne,photo:ex.photo,srcNote:ex.srcNote||'',mercury:ex.mercury,fatPct:ex.fatPct,addedSugar:ex.addedSugar,custom:ex.custom})):
+  {id:null,cat:preset||'fruit',ka:'',en:'',emoji:'',unit:(preset==='milk'?'ml':'g'),d:new Array(26).fill(''),tk:'',te:'',nk:'',ne:'',photo:'',srcNote:'',mercury:'',fatPct:'',addedSugar:false,custom:true};
  modalCtx={type:'product',m,isNew:!ex};drawProduct();
 }
 function syncProduct(){
  const m=modalCtx.m,g=i=>document.getElementById(i);if(!g('pf-ka'))return;
- m.cat=g('pf-cat').value;m.ka=g('pf-ka').value;m.en=g('pf-en').value;m.emoji=g('pf-emoji').value;m.unit=g('pf-unit').value;m.tk=g('pf-tk').value;m.te=g('pf-te').value;m.nk=g('pf-nk').value;m.ne=g('pf-ne').value;
+ m.cat=g('pf-cat').value;m.ka=g('pf-ka').value;m.en=g('pf-en').value;m.emoji=g('pf-emoji').value;m.unit=g('pf-unit').value;m.tk=g('pf-tk').value;m.te=g('pf-te').value;m.nk=g('pf-nk').value;m.ne=g('pf-ne').value;if(g('pf-src'))m.srcNote=g('pf-src').value;
  if(g('pf-merc'))m.mercury=g('pf-merc').value;if(g('pf-fat'))m.fatPct=g('pf-fat').value;if(g('pf-sugar'))m.addedSugar=g('pf-sugar').checked;
  document.querySelectorAll('[data-pn]').forEach(el=>{m.d[+el.dataset.pn]=el.value});
 }
@@ -1325,6 +1334,7 @@ function drawProduct(prevCat){
  ${m.cat==='dairy'?`<div class="grid2"><label class="f">${t('fatPct')}<input class="inp" type="number" step="any" min="0" max="100" id="pf-fat" value="${m.fatPct??''}"></label><label class="row small" style="gap:8px;align-self:end"><input type="checkbox" id="pf-sugar" ${m.addedSugar?'checked':''}> ${t('addedSugar')}</label></div>`:''}
  <div class="grid2"><label class="f">${t('tipKa')}<textarea id="pf-tk" rows="2">${esc(m.tk)}</textarea></label><label class="f">${t('tipEn')}<textarea id="pf-te" rows="2">${esc(m.te)}</textarea></label></div>
  <div class="grid2"><label class="f">${t('noteKa')}<textarea id="pf-nk" rows="2">${esc(m.nk)}</textarea></label><label class="f">${t('noteEn')}<textarea id="pf-ne" rows="2">${esc(m.ne)}</textarea></label></div>
+ <label class="f">${lang()?'Source of the values (e.g. USDA FDC ID, package label)':'მნიშვნელობების წყარო (მაგ. USDA FDC ID, შეფუთვის ეტიკეტი)'}<input class="inp" id="pf-src" value="${esc(m.srcNote||'')}"></label>
  <div id="m-err" class="small" style="color:var(--danger)"></div>
  <div class="row" style="justify-content:flex-end"><button class="btn ghost" data-act="mclose">${t('cancel')}</button><button class="btn" data-act="psave">${t('save')}</button></div></div>`);
 }
@@ -1333,7 +1343,7 @@ function saveProduct(){
  if(!m.ka.trim()&&!m.en.trim()){err.textContent=t('required');return}
  if(!m.ka.trim())m.ka=m.en;if(!m.en.trim())m.en=m.ka;
  const d=m.d.map(v=>{const x=parseFloat(v);return isNaN(x)?0:x});
- const out={id:m.id,cat:m.cat,ka:m.ka.trim(),en:m.en.trim(),emoji:m.emoji.trim()||CATEMOJI[m.cat]||'🍽️',unit:m.unit,d,tk:m.tk,te:m.te,nk:m.nk,ne:m.ne,photo:m.photo,bg:CATBG[m.cat]||'--surface2',mercury:m.cat==='fish'?(m.mercury||''):'',fatPct:m.cat==='dairy'&&m.fatPct!==''&&m.fatPct!=null?+m.fatPct:null,addedSugar:m.cat==='dairy'?!!m.addedSugar:false};
+ const out={id:m.id,cat:m.cat,ka:m.ka.trim(),en:m.en.trim(),emoji:m.emoji.trim()||CATEMOJI[m.cat]||'🍽️',unit:m.unit,d,tk:m.tk,te:m.te,nk:m.nk,ne:m.ne,photo:m.photo,srcNote:(m.srcNote||'').trim(),bg:CATBG[m.cat]||'--surface2',mercury:m.cat==='fish'?(m.mercury||''):'',fatPct:m.cat==='dairy'&&m.fatPct!==''&&m.fatPct!=null?+m.fatPct:null,addedSugar:m.cat==='dairy'?!!m.addedSugar:false};
  const cg=S.catalog;
  if(isNew){out.id='c_'+uid();cg.added.push(out)}
  else if(m.custom){const i=cg.added.findIndex(x=>x.id===m.id);if(i>=0)cg.added[i]=out}
@@ -1666,6 +1676,52 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
 const _r2=window.render;
 window.render=function(){_r2.apply(this,arguments);try{document.querySelectorAll('.pcard[data-act="rdetail"]').forEach(b=>{artize(b.querySelector('.pimg'),S.recipes.find(x=>x.id===b.dataset.id));const k=b.querySelector('.chip.g');if(k)k.remove()})}catch(e){}};
 })();
+
+/* ===== data-source status per product (checked 2026-12-22) =====
+   v = values checked against USDA-derived sources, p = partly checked, e = approximate / not yet checked,
+   c = calculated from the dry product, l = typical label value, u = entered or edited by admin */
+const FDC='https://fdc.nal.usda.gov/fdc-app.html#/food-details/';
+const PSRC={
+ carrot:{s:'v',t:'USDA SR Legacy: Carrots, raw',n:['კალორიები, მაკრონუტრიენტები, Ca, Fe, K, Na, C და A ვიტამინი დაემთხვა.','Calories, macros, Ca, Fe, K, Na, vitamins C and A matched.']},
+ potato:{s:'v',t:'USDA SR Legacy: Potatoes, flesh and skin, raw',n:['პორციული USDA-ზე დაფუძნებული მონაცემებიდან გადათვლილი; სხვაობა დამრგვალების ფარგლებშია.','Recomputed from USDA-based per-portion data; differences are rounding.']},
+ broccoli:{s:'v',id:170379,t:'USDA SR Legacy: Broccoli, raw',n:['ნაჯერი ცხიმი გასწორდა (0.114 გ); დანარჩენი დაემთხვა.','Saturated fat corrected (0.114 g); the rest matched.']},
+ spinach:{s:'v',t:'USDA SR Legacy: Spinach, raw',n:['კალორიები, მაკრონუტრიენტები, Ca, Fe, Mg, K, Na, A, C, K ვიტამინი და ფოლატი დაემთხვა.','Calories, macros, Ca, Fe, Mg, K, Na, vitamins A, C, K and folate matched.']},
+ banana:{s:'v',id:173944,t:'USDA SR Legacy: Bananas, raw',n:['პორციული მონაცემებიდან გადათვლით დაემთხვა.','Matched when recomputed from per-portion data.']},
+ avocado:{s:'v',t:'USDA SR Legacy: Avocados, raw, all commercial varieties',n:['მაკრონუტრიენტები და მინერალები დაემთხვა.','Macros and minerals matched.']},
+ apple:{s:'v',t:'USDA SR Legacy: Apples, raw, with skin',n:['მაკრონუტრიენტები, მინერალები, C ვიტამინი, ფოლატი დაემთხვა.','Macros, minerals, vitamin C and folate matched.']},
+ chickenbreast:{s:'v',t:'USDA SR Legacy: Chicken, broilers or fryers, breast, meat only, cooked, roasted',n:['მოხარშული/შემწვარი, კანის გარეშე. მაკრონუტრიენტები და მინერალები დაემთხვა.','Cooked (roasted), skinless. Macros and minerals matched.']},
+ lentils:{s:'v',t:'USDA SR Legacy: Lentils, mature seeds, cooked, boiled, without salt',n:['USDA-ს მონაცემი ზოგადად ოსპზეა, არა კონკრეტულად წითელზე.','The USDA record is for lentils in general, not red lentils specifically.']},
+ eggyolk:{s:'p',id:172184,t:'USDA SR Legacy: Egg, yolk, raw, fresh',n:['მაკრონუტრიენტები და მინერალები დაემთხვა; A და D ვიტამინი არ გადამოწმებულა.','Macros and minerals matched; vitamins A and D not checked.']},
+ chickenliver:{s:'p',id:171061,t:'USDA: Chicken, liver, all classes, cooked, simmered',n:['კალორიები და მაკრონუტრიენტები დაემთხვა. A ვიტამინი, B12 და ფოლატი USDA-ს სხვადასხვა ჩანაწერში ძალიან განსხვავდება, ამიტომ მიახლოებითია.','Calories and macros matched. Vitamin A, B12 and folate differ widely between USDA records, so treat them as approximate.']},
+ salmon:{s:'p',id:171998,t:'USDA: Fish, salmon, Atlantic, wild, cooked, dry heat',n:['მაკრონუტრიენტები, მინერალები და B ვიტამინები დაემთხვა. D ვიტამინი USDA-ს ამ ჩანაწერში არ არის, 11 მკგ სხვა წყაროდანაა (ბრიტანული ცხრილები ~10 მკგ).','Macros, minerals and B vitamins matched. Vitamin D is missing in this USDA record; 11 µg comes from another source (UK tables ~10 µg).']},
+ cod:{s:'v',id:171956,t:'USDA: Fish, cod, Atlantic, cooked, dry heat',n:['კალორიები, მაკრონუტრიენტები, Ca, Na, D, B12 და ფოლატი დაემთხვა.','Calories, macros, Ca, Na, D, B12 and folate matched.']},
+ sweetpotato:{s:'v',t:'USDA SR Legacy 11507: Sweet potato, raw, unprepared',n:['ძველი მნიშვნელობები არ ემთხვეოდა და მთლიანად შეიცვალა USDA-ს მონაცემით. წყლის შემცველობა (77.3) USDA-დან არ მინახავს.','The old values did not match and were replaced with the USDA record. Water content (77.3) was not seen in my sources.']},
+ pumpkin:{s:'v',id:168448,t:'USDA SR Legacy: Pumpkin, raw',n:['E ვიტამინი გასწორდა (1.06 მგ); დანარჩენი დაემთხვა.','Vitamin E corrected (1.06 mg); the rest matched.']},
+ beef:{s:'e',t:'',n:['"ძროხის ხორცი" ერთი კონკრეტული USDA ჩანაწერი არ არის. რკინა და თუთია ტიპური ფარგლებშია, მაგრამ ზუსტად არ გადამოწმებულა.','"Beef" is not one specific USDA item. Iron and zinc are within the usual range but were not checked exactly.']}
+};
+const SRCTXT={
+ v:['გადამოწმებულია USDA-ზე დაფუძნებულ წყაროებთან','Checked against USDA-based sources'],
+ p:['ნაწილობრივ გადამოწმებული','Partly checked'],
+ e:['მიახლოებითი, ჯერ არ გადამოწმებულა','Approximate, not yet checked'],
+ c:['გამოთვლილია მშრალი პროდუქტიდან','Calculated from the dry product'],
+ l:['ტიპური მნიშვნელობა, გამოიყენეთ შეფუთვაზე მითითებული','Typical value; use the package label'],
+ u:['შეყვანილია ან შეცვლილია ადმინისტრატორის მიერ','Entered or edited by the admin']
+};
+function srcStatus(p){
+ const ov=S.catalog&&S.catalog.over&&S.catalog.over[p.id];
+ if(p.custom||ov)return {s:'u',t:'',n:null};
+ if(PSRC[p.id])return PSRC[p.id];
+ if(p.cat==='milk'||(typeof BABYCER!=='undefined'&&BABYCER.includes(p.id)))return {s:'l',t:'',n:null};
+ if(p.calc)return {s:'c',t:'',n:null};
+ return {s:'e',t:'',n:null};
+}
+function srcBlock(p){
+ const x=srcStatus(p),en=lang()?1:0;
+ const link=x.id?` <a href="${FDC}${x.id}/nutrients" target="_blank" rel="noopener">USDA FDC ${x.id}</a>`:'';
+ const user=p.srcNote?`<div class="sn">${esc(p.srcNote)}</div>`:'';
+ return `<div class="srcbox ${x.s==='v'?'v':x.s==='p'?'p':x.s==='u'?'':'e'}"><b><span class="sd"></span>${SRCTXT[x.s][en]}</b>${x.t?`<div class="sn">${esc(x.t)}${link}</div>`:''}${x.n?`<div class="sn">${x.n[en]}</div>`:''}${user}</div>`;
+}
+(function(){const _pm=window.prodMeta;window.prodMeta=function(p){return _pm(p)+srcBlock(p)}})();
 
 boot();
 if(ui.tab==='admin'&&!isAdmin())ui.tab='tracker';
