@@ -42,12 +42,14 @@ function pimgHtml(p){return `<div class="pimg" style="background:var(${p.bg});${
 /* ---------- targets (age-aware DRI) ---------- */
 const DRI06={protein:9.1,fat:31,carb:60,water:700,ca:200,fe:.27,mg:30,p:100,k:400,na:120,zn:2,vita:400,vitc:40,vitd:10,vite:4,vitk:2,b1:.2,b2:.3,b3:2,b6:.1,b12:.4,folate:65};
 const UL06={ca:1000,fe:40,zn:4,vita:600,vitd:25};
+/* 1-3 y: these have an RDA (NIH ODS / National Academies DRIs); 7-12 mo they are AI except iron, zinc, protein */
+const RDA13=['protein','carb','fe','zn','ca','vita','vitc','vitd','vite','b1','b2','b3','b6','b12','folate','mg','p'];
 function targets(c,date){
  const mo=ageMonths(c.dob,date),w=weightAt(c,date),tod=mo>=13?1:0,out=[];
  NUT.forEach(n=>{const k=n[0],d=DRI[k];let v=null,ul=null,ty=TYPE[k]||'AI';
   if(k==='kcal'){v=Math.round(eer(mo,w));ty='EER'}
   else if(mo<=6){v=DRI06[k]!==undefined?DRI06[k]:null;ul=UL06[k]!==undefined?UL06[k]:(d.length>2?d[2]:null);ty='AI'}
-  else{let x=d[tod];if(x==='w1.2')x=1.2*w;v=x===undefined?null:x;if(d.length>2)ul=d[2+tod];if(k==='carb'&&tod)ty='RDA'}
+  else{let x=d[tod];if(x==='w1.2')x=1.2*w;v=x===undefined?null:x;if(d.length>2)ul=d[2+tod];if(tod&&RDA13.includes(k))ty='RDA'}
   let custom=false;const cv=c.custom&&c.custom[k];if(cv!=null&&cv!==''&&!isNaN(cv)){v=+cv;custom=true}
   out.push({v,ul,type:v==null?'Ref':ty,custom})});
  return out;
