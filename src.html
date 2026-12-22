@@ -278,6 +278,16 @@ nav.tabs button:not([aria-current="page"]):hover{background:var(--green-soft);co
 .srcbox.e{background:var(--apricot-soft)}.srcbox.e .sd{background:var(--coral,#F29B83)}
 .srcbox a{color:var(--green);font-weight:700}
 .srcbox .sn{margin-top:4px;color:var(--muted)}
+.mpill{display:inline-flex;align-items:center;gap:8px;cursor:pointer;padding:8px 14px;border-radius:999px;border:1.5px solid var(--line);background:var(--surface);font-weight:700;font-size:14px;transition:.15s}
+.mpill input{position:absolute;opacity:0;pointer-events:none}
+.mpill .ic{font-size:18px}
+.mpill .sw{width:34px;height:20px;border-radius:999px;background:var(--line);position:relative;transition:.15s;flex:none}
+.mpill .sw::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:.15s}
+.mpill:has(input:checked){background:var(--blue-soft);border-color:var(--blue,#7bb6d9)}
+.mpill:has(input:checked) .sw{background:var(--green)}
+.mpill:has(input:checked) .sw::after{left:16px}
+.mpill:has(input:focus-visible){outline:2px solid var(--green);outline-offset:2px}
+.mdef{background:var(--blue-soft);border-radius:16px;padding:12px;width:100%}
 </style>
 
 <div id="app"></div>
@@ -386,7 +396,7 @@ const SLOTS=['breakfast','snackam','lunch','snackpm','dinner','milk'];
 const SLOTS0=SLOTS.slice();
 const SLOT_ICO={breakfast:'🥞',snackam:'🍎',lunch:'🍲',snackpm:'🍌',dinner:'🥦',milk:'🍼'};
 function defaultSlots(){return SLOTS0.map(id=>({id,icon:SLOT_ICO[id],ka:'',en:'',milk:id==='milk',pin:id==='milk'?'last':''}))}
-function slotDefs(){const d=(typeof F!=='undefined'&&F&&F.slots&&F.slots.length)?F.slots:defaultSlots();const r={first:0,last:2};return d.map((x,i)=>[x,i]).sort((a,b)=>((r[a[0].pin]??1)-(r[b[0].pin]??1))||a[1]-b[1]).map(x=>x[0])}
+function slotDefs(){const d=(typeof F!=='undefined'&&F&&F.slots&&F.slots.length)?F.slots:defaultSlots();const r={first:0,last:2};return d.slice()}
 function refreshSlots(){SLOTS.length=0;slotDefs().forEach(x=>SLOTS.push(x.id))}
 function slotDef(id){return slotDefs().find(x=>x.id===id)}
 function slotName(id){const d=slotDef(id);if(!d)return lang()?'Other':'სხვა';const v=lang()?d.en:d.ka;if(v)return v;if(T['slot_'+id])return t('slot_'+id);return d.ka||d.en||'—'}

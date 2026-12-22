@@ -67,7 +67,7 @@ function srcBlock(p){
 /* ---- customizable meal slots (settings) ---- */
 Object.assign(T,{
  slotsTitle:['კვებები','Meals'],
- slotsHelp:['შეცვალე კვებების სახელები და რაოდენობა. რძის კვება შეგიძლია გააკეთო ყოველთვის პირველად ან ბოლოდ.','Rename meals and change how many there are. Milk feeds can be pinned to always be first or last.'],
+ slotsHelp:['შეცვალე კვებების სახელები და რაოდენობა. რიგს ისრებით ცვლი, მაგალითად რძის კვება შეგიძლია დააყენო პირველად და ბოლოდ.','Rename meals and change how many there are. Use the arrows to reorder, e.g. put milk feeds first and last.'],
  slotAdd:['ახალი კვება','Add meal'],slotReset:['ნაგულისხმევი','Reset to default'],
  slotKa:['სახელი (ქართ.)','Name (Georgian)'],slotEn:['სახელი (ინგ.)','Name (English)'],
  slotMilk:['რძით კვება','Milk feed'],
@@ -81,16 +81,16 @@ function slotsCard(){
  const ed=canEdit(),dis=ed?'':'disabled';
  const list=slotDefs();const rank=x=>x.pin==='first'?0:x.pin==='last'?2:1;
  const rows=list.map((x,i)=>{
-  const up=i>0&&rank(list[i-1])===rank(x),dn=i<list.length-1&&rank(list[i+1])===rank(x);
+  const up=i>0,dn=i<list.length-1;
   const nm=(k)=>esc(x[k]||(k==='ka'&&T['slot_'+x.id]?T['slot_'+x.id][0]:k==='en'&&T['slot_'+x.id]?T['slot_'+x.id][1]:''));
   return `<div class="meal" style="padding:10px"><div class="row" style="gap:8px;align-items:flex-end;flex-wrap:wrap">
   <input class="inp" data-sl="${x.id}" data-f="icon" value="${esc(x.icon||'')}" maxlength="4" aria-label="Icon" style="width:56px;text-align:center" ${dis}>
   <label class="f" style="flex:1;min-width:130px">${t('slotKa')}<input class="inp" data-sl="${x.id}" data-f="ka" value="${nm('ka')}" ${dis}></label>
   <label class="f" style="flex:1;min-width:130px">${t('slotEn')}<input class="inp" data-sl="${x.id}" data-f="en" value="${nm('en')}" ${dis}></label></div>
   <div class="row" style="gap:10px;margin-top:8px;flex-wrap:wrap">
-  <label class="row small" style="gap:6px"><input type="checkbox" data-sl="${x.id}" data-f="milk" ${x.milk?'checked':''} ${dis}> ${t('slotMilk')}</label>
-  <select class="inp" data-sl="${x.id}" data-f="pin" style="width:auto" aria-label="${t('slotPos')}" ${dis}><option value="first" ${x.pin==='first'?'selected':''}>${t('slotFirst')}</option><option value="" ${!x.pin?'selected':''}>${t('slotMid')}</option><option value="last" ${x.pin==='last'?'selected':''}>${t('slotLast')}</option></select>
-  ${x.milk?`<div class="row" style="gap:8px;width:100%;flex-wrap:wrap"><label class="f" style="flex:1;min-width:150px">${t('slotDefProd')}<select class="inp" data-sl="${x.id}" data-f="defPid" ${dis}>${milkOpts(x.defPid)}</select></label><label class="f" style="width:110px">${t('slotDefAmt')}<input class="inp" type="number" min="0" step="any" inputmode="decimal" data-sl="${x.id}" data-f="defG" value="${x.defG??''}" placeholder="120" ${dis}></label></div>`:''}
+  <label class="mpill"><input type="checkbox" data-sl="${x.id}" data-f="milk" ${x.milk?'checked':''} ${dis}><span class="ic">🍼</span>${t('slotMilk')}<span class="sw"></span></label>
+  
+  ${x.milk?`<div class="row mdef" style="gap:8px;flex-wrap:wrap"><label class="f" style="flex:1;min-width:150px">${t('slotDefProd')}<select class="inp" data-sl="${x.id}" data-f="defPid" ${dis}>${milkOpts(x.defPid)}</select></label><label class="f" style="width:110px">${t('slotDefAmt')}<input class="inp" type="number" min="0" step="any" inputmode="decimal" data-sl="${x.id}" data-f="defG" value="${x.defG??''}" placeholder="120" ${dis}></label></div>`:''}
   <span class="sp row" style="gap:4px"><button class="iconbtn" data-act="slup" data-id="${x.id}" aria-label="↑" ${up&&ed?'':'disabled'}>↑</button><button class="iconbtn" data-act="sldn" data-id="${x.id}" aria-label="↓" ${dn&&ed?'':'disabled'}>↓</button><button class="btn sm danger" data-act="sldel" data-id="${x.id}" ${ed&&list.length>1?'':'disabled'}>${t('del')}</button></span></div></div>`}).join('');
  return `<div class="card" id="slots-card"><div class="row"><h3>${t('slotsTitle')}</h3><span class="sp row" style="gap:6px"><button class="btn sm ghost" data-act="slreset" ${dis}>${t('slotReset')}</button><button class="btn sm" data-act="sladd" ${dis}>+ ${t('slotAdd')}</button></span></div>
  <div class="muted small" style="margin:6px 0 10px">${t('slotsHelp')}</div><div class="stack" style="gap:8px">${rows}</div><div class="muted small" style="margin-top:8px">${t('slotDelNote')}</div></div>`}
@@ -105,8 +105,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
 document.addEventListener('change',e=>{const el=e.target;if(!el.dataset||!el.dataset.sl)return;if(!guard())return;
  const st=slotsStore(),x=st.find(y=>y.id===el.dataset.sl);if(!x)return;const f=el.dataset.f;
  if(f==='milk'){x.milk=el.checked;slKeep(()=>{})}
- else if(f==='pin'){x.pin=el.value;slKeep(()=>{})}
- else if(f==='defPid'){x.defPid=el.value;persist()}
+  else if(f==='defPid'){x.defPid=el.value;persist()}
  else if(f==='defG'){x.defG=el.value===''?'':Math.max(0,+el.value);persist()}
  else{x[f]=el.value.trim();if(f==='icon'&&!x.icon)x.icon='🍽️';persist()}});
 
