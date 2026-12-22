@@ -73,8 +73,9 @@ Object.assign(T,{
  slotMilk:['რძით კვება','Milk feed'],
  slotPos:['პოზიცია','Position'],slotFirst:['ყოველთვის პირველი','Always first'],slotMid:['შუაში','In order'],slotLast:['ყოველთვის ბოლო','Always last'],
  slotDelNote:['წაშლილი კვების ჩანაწერები გვერდზე "სხვა" ჩანს.','Entries of a deleted meal appear under "Other".'],
- slotNew:['ახალი კვება','New meal']
+ slotNew:['ახალი კვება','New meal'],slotDefProd:['ნაგულისხმევი რძის პროდუქტი','Default milk product'],slotDefAmt:['რაოდენობა (მლ)','Amount (ml)'],slotClearConfirm:['წაშალო ამ დღის ყველა ჩანაწერი ამ კვებაში?','Delete all entries in this meal for this day?']
 });
+function milkOpts(sel){const arr=Object.values(PROD).filter(p=>p.cat==='milk');return arr.map(p=>`<option value="${p.id}" ${(sel||'breastmilk')===p.id?'selected':''}>${esc(lang()?p.en:p.ka)}</option>`).join('')}
 function slotsStore(){if(!F.slots||!F.slots.length)F.slots=defaultSlots();return F.slots}
 function slotsCard(){
  const ed=canEdit(),dis=ed?'':'disabled';
@@ -83,12 +84,13 @@ function slotsCard(){
   const up=i>0&&rank(list[i-1])===rank(x),dn=i<list.length-1&&rank(list[i+1])===rank(x);
   const nm=(k)=>esc(x[k]||(k==='ka'&&T['slot_'+x.id]?T['slot_'+x.id][0]:k==='en'&&T['slot_'+x.id]?T['slot_'+x.id][1]:''));
   return `<div class="meal" style="padding:10px"><div class="row" style="gap:8px;align-items:flex-end;flex-wrap:wrap">
-  <label class="f" style="width:64px">${lang()?'Icon':'ხატი'}<input class="inp" data-sl="${x.id}" data-f="icon" value="${esc(x.icon||'')}" maxlength="4" style="text-align:center" ${dis}></label>
+  <input class="inp" data-sl="${x.id}" data-f="icon" value="${esc(x.icon||'')}" maxlength="4" aria-label="Icon" style="width:56px;text-align:center" ${dis}>
   <label class="f" style="flex:1;min-width:130px">${t('slotKa')}<input class="inp" data-sl="${x.id}" data-f="ka" value="${nm('ka')}" ${dis}></label>
   <label class="f" style="flex:1;min-width:130px">${t('slotEn')}<input class="inp" data-sl="${x.id}" data-f="en" value="${nm('en')}" ${dis}></label></div>
   <div class="row" style="gap:10px;margin-top:8px;flex-wrap:wrap">
   <label class="row small" style="gap:6px"><input type="checkbox" data-sl="${x.id}" data-f="milk" ${x.milk?'checked':''} ${dis}> ${t('slotMilk')}</label>
   <select class="inp" data-sl="${x.id}" data-f="pin" style="width:auto" aria-label="${t('slotPos')}" ${dis}><option value="first" ${x.pin==='first'?'selected':''}>${t('slotFirst')}</option><option value="" ${!x.pin?'selected':''}>${t('slotMid')}</option><option value="last" ${x.pin==='last'?'selected':''}>${t('slotLast')}</option></select>
+  ${x.milk?`<div class="row" style="gap:8px;width:100%;flex-wrap:wrap"><label class="f" style="flex:1;min-width:150px">${t('slotDefProd')}<select class="inp" data-sl="${x.id}" data-f="defPid" ${dis}>${milkOpts(x.defPid)}</select></label><label class="f" style="width:110px">${t('slotDefAmt')}<input class="inp" type="number" min="0" step="any" inputmode="decimal" data-sl="${x.id}" data-f="defG" value="${x.defG??''}" placeholder="120" ${dis}></label></div>`:''}
   <span class="sp row" style="gap:4px"><button class="iconbtn" data-act="slup" data-id="${x.id}" aria-label="↑" ${up&&ed?'':'disabled'}>↑</button><button class="iconbtn" data-act="sldn" data-id="${x.id}" aria-label="↓" ${dn&&ed?'':'disabled'}>↓</button><button class="btn sm danger" data-act="sldel" data-id="${x.id}" ${ed&&list.length>1?'':'disabled'}>${t('del')}</button></span></div></div>`}).join('');
  return `<div class="card" id="slots-card"><div class="row"><h3>${t('slotsTitle')}</h3><span class="sp row" style="gap:6px"><button class="btn sm ghost" data-act="slreset" ${dis}>${t('slotReset')}</button><button class="btn sm" data-act="sladd" ${dis}>+ ${t('slotAdd')}</button></span></div>
  <div class="muted small" style="margin:6px 0 10px">${t('slotsHelp')}</div><div class="stack" style="gap:8px">${rows}</div><div class="muted small" style="margin-top:8px">${t('slotDelNote')}</div></div>`}
@@ -104,4 +106,10 @@ document.addEventListener('change',e=>{const el=e.target;if(!el.dataset||!el.dat
  const st=slotsStore(),x=st.find(y=>y.id===el.dataset.sl);if(!x)return;const f=el.dataset.f;
  if(f==='milk'){x.milk=el.checked;slKeep(()=>{})}
  else if(f==='pin'){x.pin=el.value;slKeep(()=>{})}
+ else if(f==='defPid'){x.defPid=el.value;persist()}
+ else if(f==='defG'){x.defG=el.value===''?'':Math.max(0,+el.value);persist()}
  else{x[f]=el.value.trim();if(f==='icon'&&!x.icon)x.icon='🍽️';persist()}});
+
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act=clrslot]');if(!b)return;if(!guard())return;
+ if(!b.dataset.sure){b.dataset.sure=1;b.textContent='✓?';b.title=t('slotClearConfirm');setTimeout(()=>{if(b.isConnected){delete b.dataset.sure;b.textContent='🗑'}},3000);return}
+ const c=child(),sl=b.dataset.slot;c.meals=c.meals.filter(m=>!(m.date===ui.date&&m.slot===sl));persist();render();toast(t('deleted'))});

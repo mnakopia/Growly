@@ -390,6 +390,7 @@ function slotDefs(){const d=(typeof F!=='undefined'&&F&&F.slots&&F.slots.length)
 function refreshSlots(){SLOTS.length=0;slotDefs().forEach(x=>SLOTS.push(x.id))}
 function slotDef(id){return slotDefs().find(x=>x.id===id)}
 function slotName(id){const d=slotDef(id);if(!d)return lang()?'Other':'სხვა';const v=lang()?d.en:d.ka;if(v)return v;if(T['slot_'+id])return t('slot_'+id);return d.ka||d.en||'—'}
+function slotDefItem(id,more){const d=slotDef(id);if(d&&d.milk){const pid=(d.defPid&&PROD[d.defPid])?d.defPid:(more?'formula':'breastmilk');return {pid,g:more?'':(d.defG||'')}}return {pid:more?'apple':'banana',g:''}}
 function isMilkSlot(id){const d=slotDef(id);return !!(d&&d.milk)}
 const CATS=['fruit','veg','grain','meat','fish','legume','egg','dairy','nut','oil','herb','milk','other'];
 /* per 100 g/ml, order = NUT order. [id, emoji, cat, ka, en, bg, data, tipKa, tipEn] */
@@ -599,7 +600,7 @@ function viewTracker(){
  const meals=c.meals.filter(m=>m.date===date);
  const slotsHtml=SLOTS.map(s=>{
   const ms=meals.filter(m=>m.slot===s);
-  return `<section class="slot"><div class="row"><h3>${slotName(s)}</h3><button class="btn sm ghost sp" data-act="addmeal" data-slot="${s}" ${canEdit()?'':'disabled'}>+</button></div>
+  return `<section class="slot"><div class="row"><h3>${slotName(s)}</h3>${ms.length&&canEdit()?`<button class="btn sm ghost sp" style="margin-right:6px" data-act="clrslot" data-slot="${s}" aria-label="${t('del')}">🗑</button>`:''}<button class="btn sm ghost ${ms.length&&canEdit()?'':'sp'}" data-act="addmeal" data-slot="${s}" ${canEdit()?'':'disabled'}>+</button></div>
   ${ms.length?ms.map(mealCard).join(''):`<div class="muted small" style="margin-top:4px">${t('nothingLogged')}</div>`}</section>`}).join('')+(()=>{const o=meals.filter(m=>!SLOTS.includes(m.slot));return o.length?`<section class="slot"><div class="row"><h3>${slotName('__')}</h3></div>${o.map(mealCard).join('')}</section>`:''})();
  return head+strip+`<div class="tgrid"><div class="card">${slotsHtml}</div><aside class="side">${daySummary(c,date)}${weightCard(c)}</aside></div>`;
 }
@@ -662,7 +663,7 @@ function openMeal(id,slot){
  refreshSlots();
  if(!guard())return;const c=child();
  const ex=id?c.meals.find(m=>m.id===id):null;
- const m=ex?JSON.parse(JSON.stringify(ex)):{id:uid(),date:ui.date,slot:slot||'breakfast',mode:'weighed',batch:'',eaten:'',items:[{pid:isMilkSlot(slot)?'breastmilk':'banana',g:''}]};
+ const m=ex?JSON.parse(JSON.stringify(ex)):{id:uid(),date:ui.date,slot:slot||'breakfast',mode:'weighed',batch:'',eaten:'',items:[slotDefItem(slot)]};
  modalCtx={type:'meal',m,isNew:!ex};drawMeal();
 }
 function syncMeal(){const d=document.getElementById('m-date'),sl=document.getElementById('m-slot');if(d&&d.value)modalCtx.m.date=d.value;if(sl)modalCtx.m.slot=sl.value}
@@ -847,7 +848,7 @@ document.addEventListener('click',e=>{
   case 'editmeal':openMeal(id);break;
   case 'delmeal':if(!guard())break;if(b.dataset.sure){c.meals=c.meals.filter(m=>m.id!==id);persist();render();toast(t('deleted'))}else{b.dataset.sure=1;b.textContent=t('yes');setTimeout(()=>{if(b.isConnected){delete b.dataset.sure;b.textContent=t('del')}},3000)}break;
   case 'mmode':modalCtx.m.mode=v;drawMeal();break;
-  case 'madd':modalCtx.m.items.push({pid:isMilkSlot(modalCtx.m.slot)?'formula':'apple',g:''});drawMeal();break;
+  case 'madd':modalCtx.m.items.push(slotDefItem(modalCtx.m.slot,true));drawMeal();break;
   case 'mrm':modalCtx.m.items.splice(+b.dataset.i,1);drawMeal();break;
   case 'mclose':closeModal();break;
   case 'msave':saveMeal();break;
