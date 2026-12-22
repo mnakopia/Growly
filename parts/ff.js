@@ -28,6 +28,16 @@ const PSRC={
  peach:{s:'v',t:'USDA SR Legacy: Peaches, yellow, raw',n:['მაკრონუტრიენტები, მინერალები, A, C, E, K ვიტამინი და B ვიტამინები დაემთხვა.','Macros, minerals, vitamins A, C, E, K and B vitamins matched.']},
  blueberry:{s:'v',id:171711,t:'USDA SR Legacy: Blueberries, raw',n:['კალორიები, მაკრონუტრიენტები, მინერალები, C, E, K ვიტამინი და ფოლატი დაემთხვა.','Calories, macros, minerals, vitamins C, E, K and folate matched.']},
  strawberry:{s:'v',t:'USDA SR Legacy: Strawberries, raw',n:['კალორიები, მაკრონუტრიენტები, C, E, K ვიტამინი, ფოლატი და კალიუმი დაემთხვა.','Calories, macros, vitamins C, E, K, folate and potassium matched.']},
+ tomato:{s:'v',id:170457,t:'USDA SR Legacy: Tomatoes, red, ripe, raw, year round average',n:['კალორიები, მაკრონუტრიენტები, C, E ვიტამინი, ფოლატი და კალიუმი დაემთხვა.','Calories, macros, vitamins C and E, folate and potassium matched.']},
+ cucumber:{s:'v',t:'USDA SR Legacy: Cucumber, with peel, raw',n:['კალორიები, მაკრონუტრიენტები, შაქარი და ბოჭკო დაემთხვა (ქერქიანი).','Calories, macros, sugars and fibre matched (with peel).']},
+ onion:{s:'v',id:170000,t:'USDA SR Legacy: Onions, raw',n:['კალორიები, ცილა, ბოჭკო და შაქარი დაემთხვა. USDA-ს თეთრი ხახვის ახალი ჩანაწერი 35 კკალ-ია.','Calories, protein, fibre and sugars matched. USDA record for white onion gives 35 kcal.']},
+ kale:{s:'p',id:168421,t:'USDA SR Legacy: Kale, raw',n:['მაკრონუტრიენტები, მინერალები, C ვიტამინი, ბოჭკო და ფოლატი დაემთხვა. B2 შევასწორე 0.13 → 0.347. B6-ის დადასტურება ვერ მოვახერხე. USDA-ს ძველი ჩანაწერი (49 კკალ, Ca 150) განსხვავდება.','Macros, minerals, vitamin C, fibre and folate matched. Corrected B2 from 0.13 to 0.347. B6 could not be confirmed. An older USDA record (49 kcal, Ca 150) differs.']},
+ apricot:{s:'v',t:'USDA SR Legacy: Apricots, raw',n:['კალორიები, მაკრონუტრიენტები, მინერალები, A, C და E ვიტამინი დაემთხვა.','Calories, macros, minerals, vitamins A, C and E matched.']},
+ plum:{s:'v',t:'USDA SR Legacy: Plums, raw',n:['კალორიები, მაკრონუტრიენტები, ბოჭკო, შაქარი და E ვიტამინი დაემთხვა.','Calories, macros, fibre, sugars and vitamin E matched.']},
+ mango:{s:'v',id:169910,t:'USDA SR Legacy: Mangos, raw',n:['კალორიები, მაკრონუტრიენტები, ბოჭკო, C, A, K ვიტამინი დაემთხვა. ფოლატი USDA-ს ძველ გამოშვებაში 14-ია, ახალში 43.','Calories, macros, fibre, vitamins C, A and K matched. Folate is 14 in an older USDA release and 43 in the newer one.']},
+ kiwi:{s:'v',id:168153,t:'USDA SR Legacy: Kiwifruit, green, raw',n:['კალორიები, მაკრონუტრიენტები, ბოჭკო, Ca, K, C, E და K ვიტამინი დაემთხვა. USDA-ს Foundation ჩანაწერში 58 კკალ და C 74.7.','Calories, macros, fibre, Ca, K, vitamins C, E and K matched. USDA Foundation record gives 58 kcal and vitamin C 74.7.']},
+ orange:{s:'v',id:169097,t:'USDA SR Legacy: Oranges, raw, all commercial varieties',n:['კალორიები, მაკრონუტრიენტები, Ca, ფოლატი დაემთხვა.','Calories, macros, Ca and folate matched.']},
+ raspberry:{s:'v',id:167755,t:'USDA SR Legacy: Raspberries, raw',n:['კალორიები, მაკრონუტრიენტები, ბოჭკო და შაქარი დაემთხვა.','Calories, macros, fibre and sugars matched.']},
  beef:{s:'e',t:'',n:['"ძროხის ხორცი" ერთი კონკრეტული USDA ჩანაწერი არ არის. რკინა და თუთია ტიპური ფარგლებშია, მაგრამ ზუსტად არ გადამოწმებულა.','"Beef" is not one specific USDA item. Iron and zinc are within the usual range but were not checked exactly.']}
 };
 const SRCTXT={
